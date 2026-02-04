@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物社区 - 分享你和毛孩子的故事</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 发布按钮 */
+        .publish-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .publish-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .publish-btn .icon {
+            font-size: 24px;
+        }
+
+        .publish-btn .text {
+            font-size: 12px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* 发布弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .publish-modal {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 16px;
+            padding: 24px;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .content-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            resize: vertical;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .content-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .textarea-hint {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 6px;
+        }
+
+        /* 图片上传 */
+        .image-upload {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .upload-box {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-box .plus {
+            font-size: 32px;
+            color: #999;
+        }
+
+        .upload-box .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .image-preview .delete {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* 话题标签 */
+        .topic-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topic-tag {
+            padding: 6px 14px;
+            background: #f0f0f0;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .topic-tag:hover,
+        .topic-tag.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* 发布按钮 */
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 动态列表 */
+        .moment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .moment-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .moment-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .username {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .publish-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .moment-content {
+            color: #333;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .moment-images {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .moment-images img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .moment-topic {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e8eaff;
+            color: #667eea;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .moment-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .action-btn:hover {
+            color: #667eea;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar">
+    <div class="logo">🐾 宠物社区</div>
+
+    <!-- 发布瞬间按钮 -->
+    <button class="publish-btn" onclick="openPublishModal()">
+        <span class="icon">✨</span>
+        <span class="text">发布瞬间</span>
+    </button>
+</nav>
+
+<!-- 发布弹窗 -->
+<div class="modal-overlay" id="publishModal" onclick="closeModalOnOverlay(event)">
+    <div class="publish-modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title">发布瞬间</h3>
+            <button class="close-btn" onclick="closePublishModal()">×</button>
+        </div>
+
+        <form id="publishForm">
+            <!-- 内容输入 -->
+            <div class="form-group">
+                    <textarea
+                            class="content-textarea"
+                            id="content"
+                            placeholder="分享你和毛孩子的故事..."
+                            maxlength="500"
+                    ></textarea>
+                <div class="textarea-hint">
+                    <span id="charCount">0</span>/500
+                </div>
+            </div>
+
+            <!-- 图片上传 -->
+            <div class="form-group">
+                <label class="form-label">添加图片</label>
+                <div class="image-upload" id="imageUpload">
+                    <div class="upload-box" onclick="document.getElementById('imageInput').click()">
+                        <span class="plus">+</span>
+                        <span class="hint">上传图片</span>
+                    </div>
+                    <input
+                            type="file"
+                            id="imageInput"
+                            multiple
+                            accept="image/*"
+                            style="display: none"
+                            onchange="handleImageSelect(event)"
+                    >
+                </div>
+            </div>
+
+            <!-- 话题标签 -->
+            <div class="form-group">
+                <label class="form-label">选择话题</label>
+                <div class="topic-tags">
+                    <span class="topic-tag" data-topic="daily" onclick="selectTopic(this)">#日常萌宠</span>
+                    <span class="topic-tag" data-topic="adoption" onclick="selectTopic(this)">#领养故事</span>
+                    <span class="topic-tag" data-topic="help" onclick="selectTopic(this)">#求助咨询</span>
+                    <span class="topic-tag" data-topic="knowledge" onclick="selectTopic(this)">#养宠知识</span>
+                    <span class="topic-tag" data-topic="show" onclick="selectTopic(this)">#晒宠大赛</span>
+                </div>
+            </div>
+
+            <!-- 发布按钮 -->
+            <button type="button" class="submit-btn" id="submitBtn" onclick="publishMoment()">
+                发布
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- 动态列表 -->
+<div class="container">
+    <div class="moment-list" id="momentList">
+        <!-- 动态内容将通过JS加载 -->
+    </div>
+</div>
+
+<script>
+    // 数据存储
+    let selectedImages = [];
+    let selectedTopic = '';
+
+    // 打开发布弹窗
+    function openPublishModal() {
+        document.getElementById('publishModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭发布弹窗
+    function closePublishModal() {
+        document.getElementById('publishModal').classList.remove('show');
+        document.body.style.overflow = '';
+        // 重置表单
+        resetForm();
+    }
+
+    // 点击遮罩关闭
+    function closeModalOnOverlay(event) {
+        if (event.target === event.currentTarget) {
+            closePublishModal();
+        }
+    }
+
+    // 字数统计
+    document.getElementById('content').addEventListener('input', function() {
+        document.getElementById('charCount').textContent = this.value.length;
+    });
+
+    // 选择话题
+    function selectTopic(element) {
+        document.querySelectorAll('.topic-tag').forEach(tag => {
+            tag.classList.remove('active');
+        });
+        element.classList.add('active');
+        selectedTopic = element.dataset.topic;
+    }
+
+    // 处理图片选择
+    function handleImageSelect(event) {
+        const files = Array.from(event.target.files);
+
+        if (selectedImages.length + files.length > 9) {
+            alert('最多上传9张图片');
+            return;
+        }
+
+        files.forEach(file => {
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图片文件');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedImages.push({
+                    file: file,
+                    dataUrl: e.target.result
+                });
+                renderImagePreviews();
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // 渲染图片预览
+    function renderImagePreviews() {
+        const uploadBox = document.querySelector('.upload-box');
+
+        // 清除旧的预览（保留上传按钮）
+        document.querySelectorAll('.image-preview').forEach(el => el.remove());
+
+        selectedImages.forEach((img, index) => {
+            const preview = document.createElement('div');
+            preview.className = 'image-preview';
+            preview.innerHTML = `
+                    <img src="${img.dataUrl}" alt="预览">
+                    <span class="delete" onclick="deleteImage(${index})">×</span>
+                `;
+            uploadBox.before(preview);
+        });
+
+        // 控制上传按钮显示
+        uploadBox.style.display = selectedImages.length >= 9 ? 'none' : 'flex';
+    }
+
+    // 删除图片
+    function deleteImage(index) {
+        selectedImages.splice(index, 1);
+        renderImagePreviews();
+    }
+
+    // 发布动态
+    async function publishMoment() {
+        const content = document.getElementById('content').value.trim();
+
+        if (!content && selectedImages.length === 0) {
+            alert('请输入内容或上传图片');
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '发布中...';
+
+        try {
+            // 构建请求数据
+            const formData = new FormData();
+            formData.append('content', content);
+            formData.append('topic', selectedTopic);
+
+            selectedImages.forEach((img, index) => {
+                formData.append('images', img.file);
+            });
+
+            const token = localStorage.getItem('token');
+
+            const response = await fetch('/api/community/moments', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.code === 200) {
+                alert('发布成功！');
+                closePublishModal();
+                loadMoments(); // 刷新列表
+            } else {
+                alert(result.message || '发布失败');
+            }
+
+        } catch (error) {
+            console.error('发布错误:', error);
+            alert('网络错误，请稍后重试');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '发布';
+        }
+    }
+
+    // 重置表单
+    function resetForm() {
+        document.getElementById('content').value = '';
+        document.getElementById('charCount').textContent = '0';
+        selectedImages = [];
+        selectedTopic = '';
+        document.querySelectorAll('.topic-tag').forEach(tag => {
+            tag.classList.remove('active');
+        });
+        renderImagePreviews();
+    }
+
+    // 加载动态列表
+    async function loadMoments() {
+        try {
+            const response = await fetch('/api/community/moments?page=1&size=10');
+            const result = await response.json();
+
+            if (result.code === 200) {
+                renderMoments(result.data.list);
+            }
+        } catch (error) {
+            console.error('加载失败:', error);
+        }
+    }
+
+    // 渲染动态列表
+    function renderMoments(moments) {
+        const listContainer = document.getElementById('momentList');
+
+        if (!moments || moments.length === 0) {
+            listContainer.innerHTML = `
+                    <div style="text-align: center; padding: 60px; color: #999;">
+                        <div style="font-size: 60px; margin-bottom: 20px;">📝</div>
+                        <p>还没有动态，快来发布第一个瞬间吧！</p>
+                    </div>
+                `;
+            return;
+        }
+
+        const html = moments.map(moment => `
+                <div class="moment-card">
+                    <div class="moment-header">
+                        <div class="avatar">${moment.userAvatar || '👤'}</div>
+                        <div class="user-info">
+                            <div class="username">${moment.username}</div>
+                            <div class="publish-time">${formatTime(moment.createTime)}</div>
+                        </div>
+                    </div>
+
+                    <div class="moment-content">${moment.content}</div>
+
+                    ${moment.topic ? `<span class="moment-topic">#${getTopicName(moment.topic)}</span>` : ''}
+
+                    ${moment.images && moment.images.length > 0 ? `
+                        <div class="moment-images">
+                            ${moment.images.map(img => `<img src="${img}" alt="">`).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="moment-actions">
+                        <span class="action-btn" onclick="likeMoment(${moment.id})">
+                            ❤️ ${moment.likeCount || 0}
+                        </span>
+                        <span class="action-btn" onclick="commentMoment(${moment.id})">
+                            💬 ${moment.commentCount || 0}
+                        </span>
+                        <span class="action-btn">
+                            ➡️ 分享
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+        listContainer.innerHTML = html;
+    }
+
+    // 话题名称映射
+    function getTopicName(topic) {
+        const map = {
+            'daily': '日常萌宠',
+            'adoption': '领养故事',
+            'help': '求助咨询',
+            'knowledge': '养宠知识',
+            'show': '晒宠大赛'
+        };
+        return map[topic] || topic;
+    }
+
+    // 格式化时间
+    function formatTime(time) {
+        const date = new Date(time);
+        const now = new Date();
+        const diff = now - date;
+
+        if (diff < 60000) return '刚刚';
+        if (diff < 3600000) return Math.floor(diff/60000) + '分钟前';
+        if (diff < 86400000) return Math.floor(diff/3600000) + '小时前';
+        return `${date.getMonth()+1}月${date.getDate()}日`;
+    }
+
+    // 点赞
+    async function likeMoment(id) {
+        // 实现点赞逻辑
+        console.log('点赞:', id);
+    }
+
+    // 评论
+    function commentMoment(id) {
+        // 实现评论逻辑
+        console.log('评论:', id);
+    }
+
+    // 页面加载时获取动态
+    loadMoments();
+</script>
+</body>
+</html>

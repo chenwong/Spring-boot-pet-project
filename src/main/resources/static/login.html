@@ -3,515 +3,438 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>登录 - Spring Boot 应用</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        /* 背景动画粒子 */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
-        }
-
-        .particle {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            animation: float 15s infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
-        }
-
-        /* 登录容器 */
-        .login-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            width: 100%;
-            max-width: 400px;
-            position: relative;
-            z-index: 1;
-            transform: translateY(0);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .login-container:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
-        }
-
-        /* 头部 */
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .logo {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 50%;
-            margin: 0 auto 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-            color: white;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .login-header h1 {
-            color: #333;
-            font-size: 28px;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-
-        .login-header p {
-            color: #666;
-            font-size: 14px;
-        }
-
-        /* 表单样式 */
-        .form-group {
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-size: 14px;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 12px 15px 12px 45px;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            font-size: 15px;
-            transition: all 0.3s ease;
-            background: #fafafa;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #999;
-            font-size: 18px;
-            transition: color 0.3s;
-        }
-
-        .form-group input:focus + .input-icon {
-            color: #667eea;
-        }
-
-        /* 密码显示切换 */
-        .toggle-password {
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            cursor: pointer;
-            color: #999;
-            font-size: 18px;
-            transition: color 0.3s;
-            user-select: none;
-        }
-
-        .toggle-password:hover {
-            color: #667eea;
-        }
-
-        /* 选项行 */
-        .form-options {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            font-size: 13px;
-        }
-
-        .remember-me {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #666;
-            cursor: pointer;
-        }
-
-        .remember-me input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: #667eea;
-            cursor: pointer;
-        }
-
-        .forgot-password {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-
-        .forgot-password:hover {
-            color: #764ba2;
-            text-decoration: underline;
-        }
-
-        /* 登录按钮 */
-        .login-btn {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .login-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-        }
-
-        .login-btn:active {
-            transform: translateY(0);
-        }
-
-        .login-btn.loading {
-            pointer-events: none;
-            opacity: 0.8;
-        }
-
-        .login-btn .spinner {
-            display: none;
-            width: 20px;
-            height: 20px;
-            border: 2px solid transparent;
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin: 0 auto;
-        }
-
-        .login-btn.loading .btn-text {
-            display: none;
-        }
-
-        .login-btn.loading .spinner {
-            display: block;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* 消息提示 */
-        .message {
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            display: none;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .message.error {
-            background: #fee;
-            color: #c33;
-            border: 1px solid #fcc;
-            display: block;
-        }
-
-        .message.success {
-            background: #efe;
-            color: #3c3;
-            border: 1px solid #cfc;
-            display: block;
-        }
-
-        /* 注册链接 */
-        .register-link {
-            text-align: center;
-            margin-top: 25px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .register-link a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-            margin-left: 5px;
-        }
-
-        .register-link a:hover {
-            text-decoration: underline;
-        }
-
-        /* 社交登录 */
-        .social-login {
-            margin-top: 25px;
-            text-align: center;
-        }
-
-        .social-login p {
-            color: #999;
-            font-size: 13px;
-            margin-bottom: 15px;
-            position: relative;
-        }
-
-        .social-login p::before,
-        .social-login p::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            width: 60px;
-            height: 1px;
-            background: #ddd;
-        }
-
-        .social-login p::before { left: 0; }
-        .social-login p::after { right: 0; }
-
-        .social-icons {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-        }
-
-        .social-icon {
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid #e0e0e0;
-            background: white;
-            font-size: 20px;
-        }
-
-        .social-icon:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .social-icon.google:hover { border-color: #db4437; color: #db4437; }
-        .social-icon.github:hover { border-color: #333; color: #333; }
-        .social-icon.wechat:hover { border-color: #07c160; color: #07c160; }
-
-        /* 响应式 */
-        @media (max-width: 480px) {
-            .login-container {
-                margin: 20px;
-                padding: 30px 20px;
+    <title>欢迎回家 - Pet Sanctuary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: { 50: '#f6f7f4', 100: '#e8eae4', 200: '#d5d9ce', 500: '#8b9a7d', 600: '#6e7b63' },
+                        terracotta: { 400: '#e09e8b', 500: '#d48570', 600: '#c26a55' },
+                        cream: '#faf9f6',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-slight': 'bounceSlight 2s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        bounceSlight: {
+                            '0%, 100%': { transform: 'translateY(-5%)' },
+                            '50%': { transform: 'translateY(0)' },
+                        }
+                    }
+                }
             }
         }
-
-        /* 输入框自动填充样式 */
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover,
-        input:-webkit-autofill:focus {
-            -webkit-box-shadow: 0 0 0px 1000px white inset;
-            transition: background-color 5000s ease-in-out 0s;
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .input-focus-ring:focus-within {
+            box-shadow: 0 0 0 3px rgba(139, 154, 125, 0.2);
+            border-color: #8b9a7d;
+        }
+        .floating-decoration {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8b9a7d;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
-<body>
-<!-- 背景粒子 -->
-<div class="particles" id="particles"></div>
+<body class="bg-cream min-h-screen font-sans overflow-x-hidden">
 
-<div class="login-container">
-    <!-- 头部 -->
-    <div class="login-header">
-        <div class="logo">🔐</div>
-        <h1>欢迎回来</h1>
-        <p>请登录您的账户以继续</p>
-    </div>
+<div class="min-h-screen flex">
 
-    <!-- 消息提示 -->
-    <div class="message" id="message"></div>
+    <!-- 左侧：视觉区域（桌面端显示） -->
+    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-sage-100 to-sage-200 overflow-hidden">
+        <!-- 装饰圆圈 -->
+        <div class="absolute top-20 left-20 w-32 h-32 bg-white/30 rounded-full blur-2xl floating-decoration"></div>
+        <div class="absolute bottom-40 right-20 w-48 h-48 bg-terracotta-400/20 rounded-full blur-3xl floating-decoration" style="animation-delay: 2s;"></div>
+        <div class="absolute top-1/2 left-1/3 w-24 h-24 bg-amber-200/30 rounded-full blur-xl floating-decoration" style="animation-delay: 4s;"></div>
 
-    <!-- 登录表单 -->
-    <form id="loginForm">
-        <div class="form-group">
-            <label for="username">用户名 / 邮箱</label>
-            <div class="input-wrapper">
-                <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="请输入用户名或邮箱"
-                        required
-                        autocomplete="username"
-                >
-                <span class="input-icon">👤</span>
+        <!-- 主图 -->
+        <div class="relative z-10 w-full h-full flex items-center justify-center p-12">
+            <div class="text-center">
+                <div class="relative inline-block mb-8">
+                    <div class="w-80 h-80 rounded-full overflow-hidden shadow-2xl border-8 border-white/50">
+                        <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=800&h=800&fit=crop"
+                             alt="Happy Pet"
+                             class="w-full h-full object-cover animate-bounce-slight">
+                    </div>
+                    <!-- 悬浮卡片 -->
+                    <div class="absolute -bottom-4 -right-4 bg-white rounded-2xl p-4 shadow-xl animate-fade-in" style="animation-delay: 0.3s;">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-xs text-gray-500">已帮助</p>
+                                <p class="font-bold text-gray-800">2,847 只宠物</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="text-3xl font-bold text-sage-900 mb-4 animate-slide-up">每一次相遇都是缘分</h2>
+                <p class="text-sage-700 text-lg max-w-md mx-auto animate-slide-up" style="animation-delay: 0.1s;">
+                    登录后即可开启您的爱心之旅，<br>浏览待领养宠物、发布寻宠信息或分享养宠日常
+                </p>
+
+                <!-- 轮播指示点 -->
+                <div class="flex justify-center space-x-2 mt-8">
+                    <span class="w-2 h-2 rounded-full bg-sage-600"></span>
+                    <span class="w-2 h-2 rounded-full bg-sage-300"></span>
+                    <span class="w-2 h-2 rounded-full bg-sage-300"></span>
+                </div>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="password">密码</label>
-            <div class="input-wrapper">
-                <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="请输入密码"
-                        required
-                        autocomplete="current-password"
-                >
-                <span class="input-icon">🔒</span>
-                <span class="toggle-password" id="togglePassword">👁️</span>
-            </div>
-        </div>
-
-        <div class="form-options">
-            <label class="remember-me">
-                <input type="checkbox" name="remember" id="remember">
-                <span>记住我</span>
-            </label>
-            <a href="#" class="forgot-password">忘记密码？</a>
-        </div>
-
-        <button type="submit" class="login-btn" id="loginBtn">
-            <span class="btn-text">登 录</span>
-            <div class="spinner"></div>
-        </button>
-    </form>
-
-    <!-- 社交登录 -->
-    <div class="social-login">
-        <p>或使用以下方式登录</p>
-        <div class="social-icons">
-            <div class="social-icon google" title="Google 登录">G</div>
-            <div class="social-icon github" title="GitHub 登录">H</div>
-            <div class="social-icon wechat" title="微信登录">W</div>
-        </div>
+        <!-- 返回首页 -->
+        <a href="index.html" class="absolute top-6 left-6 flex items-center space-x-2 text-sage-700 hover:text-sage-900 transition-colors bg-white/50 hover:bg-white/80 px-4 py-2 rounded-full backdrop-blur-sm">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span class="text-sm font-medium">返回首页</span>
+        </a>
     </div>
 
-    <!-- 注册链接 -->
-    <div class="register-link">
-        还没有账户？<a href="/register">立即注册</a>
+    <!-- 右侧：登录表单 -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-12 relative">
+        <!-- 移动端返回按钮 -->
+        <a href="index.html" class="lg:hidden absolute top-4 left-4 flex items-center space-x-1 text-stone-600 hover:text-sage-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span class="text-sm">返回</span>
+        </a>
+
+        <div class="w-full max-w-md animate-fade-in">
+            <!-- Logo -->
+            <div class="text-center mb-8 lg:mb-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-tr from-sage-500 to-terracotta-400 rounded-2xl shadow-lg mb-4">
+                    <i data-lucide="heart" class="w-8 h-8 text-white fill-current"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-stone-800 mb-1">欢迎回到 Pet Sanctuary</h1>
+                <p class="text-stone-500 text-sm">登录以继续您的爱心之旅</p>
+            </div>
+
+            <!-- 登录方式切换 -->
+            <div class="flex bg-stone-100 rounded-full p-1 mb-6 relative">
+                <div id="tab-indicator" class="absolute w-1/2 h-full bg-white rounded-full shadow-sm transition-all duration-300 left-0"></div>
+                <button onclick="switchLoginMethod('password')" id="tab-password" class="flex-1 relative z-10 py-2.5 text-sm font-medium text-stone-800 transition-colors rounded-full">
+                    密码登录
+                </button>
+                <button onclick="switchLoginMethod('code')" id="tab-code" class="flex-1 relative z-10 py-2.5 text-sm font-medium text-stone-500 transition-colors rounded-full">
+                    验证码登录
+                </button>
+            </div>
+
+            <!-- 表单 -->
+            <form id="login-form" class="space-y-5" onsubmit="handleLogin(event)">
+
+                <!-- 账号输入 -->
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium text-stone-700 ml-1">用户名</label>
+                    <div class="relative input-focus-ring rounded-xl transition-all duration-200 bg-white border border-stone-200">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="user" class="w-5 h-5 text-stone-400"></i>
+                        </div>
+                        <input type="text"
+                               id="account"
+                               placeholder="请输入用户名"
+                               class="w-full pl-11 pr-4 py-3.5 bg-transparent border-none outline-none text-stone-800 placeholder-stone-400 rounded-xl"
+                               required>
+                    </div>
+                </div>
+
+                <!-- 密码输入 -->
+                <div id="password-field" class="space-y-1">
+                    <label class="block text-sm font-medium text-stone-700 ml-1">密码</label>
+                    <div class="relative input-focus-ring rounded-xl transition-all duration-200 bg-white border border-stone-200">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="lock" class="w-5 h-5 text-stone-400"></i>
+                        </div>
+                        <input type="password"
+                               id="password"
+                               placeholder="请输入密码"
+                               class="w-full pl-11 pr-12 py-3.5 bg-transparent border-none outline-none text-stone-800 placeholder-stone-400 rounded-xl">
+                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-stone-400 hover:text-stone-600 transition-colors">
+                            <i data-lucide="eye" id="eye-icon" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 验证码输入（默认隐藏） -->
+                <div id="code-field" class="space-y-1 hidden">
+                    <label class="block text-sm font-medium text-stone-700 ml-1">验证码</label>
+                    <div class="flex space-x-3">
+                        <div class="relative flex-1 input-focus-ring rounded-xl transition-all duration-200 bg-white border border-stone-200">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-stone-400"></i>
+                            </div>
+                            <input type="text"
+                                   id="verify-code"
+                                   placeholder="请输入验证码"
+                                   maxlength="6"
+                                   class="w-full pl-11 pr-4 py-3.5 bg-transparent border-none outline-none text-stone-800 placeholder-stone-400 rounded-xl">
+                        </div>
+                        <button type="button"
+                                id="send-code-btn"
+                                onclick="sendVerifyCode()"
+                                class="px-4 py-3.5 bg-stone-100 text-stone-600 rounded-xl font-medium hover:bg-sage-100 hover:text-sage-700 transition-colors whitespace-nowrap text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                            获取验证码
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 记住我和忘记密码 -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center space-x-2 cursor-pointer group">
+                        <input type="checkbox" class="w-4 h-4 rounded border-stone-300 text-sage-500 focus:ring-sage-500 cursor-pointer">
+                        <span class="text-stone-600 group-hover:text-stone-800 transition-colors">记住我</span>
+                    </label>
+                    <a href="#" onclick="showForgotPassword()" class="text-sage-600 hover:text-sage-700 font-medium hover:underline transition-colors">
+                        忘记密码？
+                    </a>
+                </div>
+
+                <!-- 登录按钮 -->
+                <button type="submit"
+                        id="login-btn"
+                        class="w-full bg-gradient-to-r from-sage-500 to-sage-600 text-white py-4 rounded-xl font-semibold shadow-lg shadow-sage-200 hover:shadow-xl hover:from-sage-600 hover:to-sage-700 transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none">
+                    <span id="btn-text">立即登录</span>
+                    <div id="btn-loader" class="loading-spinner hidden"></div>
+                </button>
+            </form>
+
+            <!-- 分隔线 -->
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-stone-200"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-cream text-stone-400">或使用以下方式登录</span>
+                </div>
+            </div>
+
+            <!-- 第三方登录 -->
+            <div class="grid grid-cols-3 gap-4">
+                <button onclick="socialLogin('wechat')" class="flex flex-col items-center justify-center py-3 border border-stone-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all group">
+                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white mb-1 group-hover:scale-110 transition-transform">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs text-stone-600 group-hover:text-green-600">微信</span>
+                </button>
+                <button onclick="socialLogin('qq')" class="flex flex-col items-center justify-center py-3 border border-stone-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all group">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white mb-1 group-hover:scale-110 transition-transform">
+                        <span class="font-bold text-sm">Q</span>
+                    </div>
+                    <span class="text-xs text-stone-600 group-hover:text-blue-600">QQ</span>
+                </button>
+                <button onclick="socialLogin('weibo')" class="flex flex-col items-center justify-center py-3 border border-stone-200 rounded-xl hover:border-red-500 hover:bg-red-50 transition-all group">
+                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white mb-1 group-hover:scale-110 transition-transform">
+                        <i data-lucide="at-sign" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs text-stone-600 group-hover:text-red-600">微博</span>
+                </button>
+            </div>
+
+            <!-- 注册链接 -->
+            <div class="mt-8 text-center text-sm text-stone-600">
+                还没有账号？
+                <a href="register.html" class="text-sage-600 hover:text-sage-700 font-semibold hover:underline transition-colors ml-1">
+                    立即注册
+                </a>
+            </div>
+
+            <!-- 用户协议 -->
+            <div class="mt-6 text-center text-xs text-stone-400">
+                登录即代表您同意我们的
+                <a href="#" class="hover:text-stone-600 underline">用户协议</a>
+                和
+                <a href="#" class="hover:text-stone-600 underline">隐私政策</a>
+            </div>
+        </div>
     </div>
 </div>
 
-<script>
-    // 创建背景粒子
-    function createParticles() {
-        const container = document.getElementById('particles');
-        const particleCount = 20;
+<!-- 忘记密码弹窗 -->
+<div id="forgot-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="closeForgotPassword()"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md px-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-6 animate-scale-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-stone-800">找回密码</h3>
+                <button onclick="closeForgotPassword()" class="p-2 hover:bg-stone-100 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-5 h-5 text-stone-500"></i>
+                </button>
+            </div>
 
-        for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 15 + 's';
-            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
-            container.appendChild(particle);
+            <div class="space-y-4">
+                <p class="text-sm text-stone-600 mb-4">请输入您的注册邮箱或手机号，我们将向您发送重置密码的链接。</p>
+                <div class="relative">
+                    <input type="text"
+                           placeholder="邮箱/手机号"
+                           class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-200 transition-all">
+                </div>
+                <button onclick="resetPassword()" class="w-full bg-sage-500 text-white py-3 rounded-xl font-semibold hover:bg-sage-600 transition-colors">
+                    发送重置链接
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 提示消息 -->
+<div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-white px-6 py-3 rounded-full shadow-2xl flex items-center space-x-2 z-50 transition-all duration-300 opacity-0 translate-y-[-20px] pointer-events-none">
+    <i id="toast-icon" data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+    <span id="toast-message" class="text-sm font-medium text-stone-800">操作成功</span>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    let currentMethod = 'password';
+    let countdown = 0;
+    let countdownInterval;
+
+    // 切换登录方式
+    function switchLoginMethod(method) {
+        currentMethod = method;
+        const indicator = document.getElementById('tab-indicator');
+        const tabPassword = document.getElementById('tab-password');
+        const tabCode = document.getElementById('tab-code');
+        const passwordField = document.getElementById('password-field');
+        const codeField = document.getElementById('code-field');
+        const passwordInput = document.getElementById('password');
+        const codeInput = document.getElementById('verify-code');
+
+        if (method === 'password') {
+            indicator.style.left = '0';
+            tabPassword.classList.add('text-stone-800');
+            tabPassword.classList.remove('text-stone-500');
+            tabCode.classList.add('text-stone-500');
+            tabCode.classList.remove('text-stone-800');
+            passwordField.classList.remove('hidden');
+            codeField.classList.add('hidden');
+            passwordInput.setAttribute('required', 'true');
+            codeInput.removeAttribute('required');
+        } else {
+            indicator.style.left = '50%';
+            tabCode.classList.add('text-stone-800');
+            tabCode.classList.remove('text-stone-500');
+            tabPassword.classList.add('text-stone-500');
+            tabPassword.classList.remove('text-stone-800');
+            passwordField.classList.add('hidden');
+            codeField.classList.remove('hidden');
+            codeInput.setAttribute('required', 'true');
+            passwordInput.removeAttribute('required');
         }
     }
-    createParticles();
 
-    // 密码显示/隐藏切换
-    const togglePassword = document.getElementById('togglePassword');
-    const passwordInput = document.getElementById('password');
+    // 密码可见性切换
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('eye-icon');
 
-    togglePassword.addEventListener('click', function() {
-        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passwordInput.setAttribute('type', type);
-        this.textContent = type === 'password' ? '👁️' : '🙈';
-    });
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            input.type = 'password';
+            icon.setAttribute('data-lucide', 'eye');
+        }
+        lucide.createIcons();
+    }
 
-    // 表单提交
-    const loginForm = document.getElementById('loginForm');
-    const loginBtn = document.getElementById('loginBtn');
-    const message = document.getElementById('message');
+    // 发送验证码
+    function sendVerifyCode() {
+        const btn = document.getElementById('send-code-btn');
+        const account = document.getElementById('account').value;
 
-    loginForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const username = document.getElementById('username').value.trim();
-        const password = passwordInput.value;
-        const remember = document.getElementById('remember').checked;
-
-        // 简单验证
-        if (!username || !password) {
-            showMessage('请填写完整的登录信息', 'error');
+        if (!account) {
+            showToast('请先输入手机号', 'error');
+            document.getElementById('account').focus();
             return;
         }
 
-        // 显示加载状态
-        loginBtn.classList.add('loading');
-        hideMessage();
+        // 模拟发送
+        btn.disabled = true;
+        countdown = 60;
+        btn.textContent = `${countdown}s 后重试`;
 
+        countdownInterval = setInterval(() => {
+            countdown--;
+            if (countdown <= 0) {
+                clearInterval(countdownInterval);
+                btn.disabled = false;
+                btn.textContent = '获取验证码';
+            } else {
+                btn.textContent = `${countdown}s 后重试`;
+            }
+        }, 1000);
+
+        showToast('验证码已发送', 'success');
+    }
+
+    // 处理登录
+    async function handleLogin(e) {
+        e.preventDefault();
+        // 获取表单数据
+        const username = document.getElementById('account').value.trim();
+        const password = document.getElementById('password').value;
+
+        // 简单校验
+        if (!username || !password) {
+            alert('请输入用户名和密码');
+            return;
+        }
         try {
-            // 调用 Spring Boot 后端登录接口
+            // 显示加载状态
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = '登录中...';
+
+            console.log("username",username)
+
+            // 调用登录接口
             const response = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
@@ -520,63 +443,144 @@
                 body: JSON.stringify({
                     username: username,
                     password: password,
-                    remember: remember
+                    // 可选：验证码
+                    // captcha: document.getElementById('captcha')?.value,
+                    // captchaKey: document.getElementById('captchaKey')?.value
                 })
             });
 
-            const data = await response.json();
+            // 解析响应
+            const result = await response.json();
 
-            if (response.ok && data.success) {
-                showMessage('登录成功！正在跳转...', 'success');
+            if (result.code === 200) {
+                // 登录成功
+                const {userId, username} = result.data;
 
-                // 保存 token（如果有）
-                if (data.token) {
-                    localStorage.setItem('token', data.token);
-                }
+                console.log("success")
+
+                //
+                // // 显示成功消息
+                // showMessage('登录成功！', 'success');
 
                 // 跳转到首页
                 setTimeout(() => {
-                    window.location.href = data.redirectUrl || '/dashboard';
-                }, 1000);
+                    window.location.href = '/index.html';
+                }, 5);
+
             } else {
-                showMessage(data.message || '登录失败，请检查用户名和密码', 'error');
-                loginBtn.classList.remove('loading');
+                // 登录失败
+                showMessage(result.message || '登录失败', 'error');
+
+                // // 如果是验证码错误，刷新验证码
+                // if (result.message?.includes('验证码')) {
+                //     refreshCaptcha();
+                // }
             }
+
         } catch (error) {
             console.error('登录错误:', error);
             showMessage('网络错误，请稍后重试', 'error');
-            loginBtn.classList.remove('loading');
-        }
-    });
 
-    // 显示消息
-    function showMessage(text, type) {
-        message.textContent = text;
-        message.className = 'message ' + type;
+        } finally {
+            // 恢复按钮状态
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        }
     }
 
-    // 隐藏消息
-    function hideMessage() {
-        message.className = 'message';
+        // const account = document.getElementById('account').value;
+        // const btn = document.getElementById('login-btn');
+        // const btnText = document.getElementById('btn-text');
+        // const btnLoader = document.getElementById('btn-loader');
+        // const form = document.getElementById('login-form');
+        //
+        // // 验证输入
+        // if (currentMethod === 'password' && !document.getElementById('password').value) {
+        //     form.classList.add('shake');
+        //     setTimeout(() => form.classList.remove('shake'), 500);
+        //     return;
+        // }
+        //
+        // // 模拟登录加载
+        // btn.disabled = true;
+        // btnText.textContent = '登录中...';
+        // btnLoader.classList.remove('hidden');
+        //
+        // setTimeout(() => {
+        //     // 模拟成功
+        //     showToast('登录成功，正在跳转...', 'success');
+        //     setTimeout(() => {
+        //         window.location.href = 'index.html'; // 跳转首页
+        //     }, 1500);
+        // }, 2000);
+    // }
+
+    // 社交登录
+    function socialLogin(platform) {
+        const platformNames = {
+            'wechat': '微信',
+            'qq': 'QQ',
+            'weibo': '微博'
+        };
+        showToast(`正在唤起${platformNames[platform]}登录...`, 'success');
+    }
+
+    // 显示忘记密码弹窗
+    function showForgotPassword() {
+        document.getElementById('forgot-modal').classList.remove('hidden');
+    }
+
+    // 关闭忘记密码弹窗
+    function closeForgotPassword() {
+        document.getElementById('forgot-modal').classList.add('hidden');
+    }
+
+    // 重置密码
+    function resetPassword() {
+        showToast('重置链接已发送至您的邮箱', 'success');
+        setTimeout(closeForgotPassword, 1500);
+    }
+
+    // Toast 提示
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toast-icon');
+        const msg = document.getElementById('toast-message');
+
+        msg.textContent = message;
+
+        if (type === 'error') {
+            icon.setAttribute('data-lucide', 'alert-circle');
+            icon.classList.remove('text-green-500');
+            icon.classList.add('text-red-500');
+        } else {
+            icon.setAttribute('data-lucide', 'check-circle');
+            icon.classList.remove('text-red-500');
+            icon.classList.add('text-green-500');
+        }
+        lucide.createIcons();
+
+        toast.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+        }, 3000);
     }
 
     // 输入框焦点效果
-    const inputs = document.querySelectorAll('input');
-    inputs.forEach(input => {
+    document.querySelectorAll('input').forEach(input => {
         input.addEventListener('focus', function() {
-            this.parentElement.parentElement.querySelector('label').style.color = '#667eea';
+            this.closest('.input-focus-ring')?.classList.add('ring-2', 'ring-sage-200');
         });
         input.addEventListener('blur', function() {
-            this.parentElement.parentElement.querySelector('label').style.color = '#555';
+            this.closest('.input-focus-ring')?.classList.remove('ring-2', 'ring-sage-200');
         });
     });
 
-    // 社交登录点击
-    document.querySelectorAll('.social-icon').forEach(icon => {
-        icon.addEventListener('click', function() {
-            const type = this.classList.contains('google') ? 'Google' :
-                this.classList.contains('github') ? 'GitHub' : '微信';
-            showMessage(`正在跳转到${type}登录...`, 'success');
+    // 页面加载动画
+    window.addEventListener('load', () => {
+        document.querySelectorAll('.animate-fade-in, .animate-slide-up').forEach(el => {
+            el.style.opacity = '1';
         });
     });
 </script>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寻宠启示 - Pet Sanctuary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: { 50: '#f6f7f4', 100: '#e8eae4', 200: '#d5d9ce', 500: '#8b9a7d', 600: '#6e7b63', 900: '#4a5243' },
+                        amber: { 50: '#fffbeb', 100: '#fef3c7', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        rose: { 50: '#fff1f2', 100: '#ffe4e6', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48' },
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slight': 'bounce-slight 2s infinite',
+                    },
+                    keyframes: {
+                        'bounce-slight': {
+                            '0%, 100%': { transform: 'translateY(-5%)' },
+                            '50%': { transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .urgency-high { border-left: 4px solid #f43f5e; }
+        .urgency-medium { border-left: 4px solid #f59e0b; }
+        .urgency-low { border-left: 4px solid #8b9a7d; }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-marker {
+            transform: translate(-50%, -100%);
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .timeline-dot {
+            box-shadow: 0 0 0 4px rgba(139, 154, 125, 0.2);
+        }
+
+        .reward-badge {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        }
+
+        .tab-active {
+            position: relative;
+        }
+        .tab-active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #8b9a7d;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-sage-50 text-stone-800 antialiased">
+
+<!-- 导航栏 -->
+<nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 bg-sage-500 rounded-xl flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </div>
+                <!-- 返回首页按钮 -->
+                <a href="index.html" class="flex items-center space-x-1 text-stone-500 hover:text-sage-600 transition-colors group px-2 py-1 rounded-lg hover:bg-sage-50">
+                    <i data-lucide="chevron-left" class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform"></i>
+                    <span class="text-sm font-medium hidden sm:inline">返回首页</span>
+                </a>
+                <span class="text-lg font-bold text-stone-800">寻宠启示</span>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button class="hidden sm:flex items-center space-x-2 text-stone-600 hover:text-stone-800 transition-colors">
+                    <i data-lucide="map" class="w-4 h-4"></i>
+                    <span class="text-sm">地图模式</span>
+                </button>
+                <button onclick="openPublishModal()" class="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2 rounded-full text-sm font-semibold shadow-lg shadow-rose-200 transition-all transform hover:scale-105 flex items-center space-x-2 animate-pulse-slow">
+                    <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                    <span>发布启示</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 紧急通知栏 -->
+<div class="bg-rose-50 border-b border-rose-100 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center space-x-2 text-rose-700 text-sm">
+            <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i>
+            <span class="font-medium">今日新增 12 条寻宠信息</span>
+            <span class="text-rose-400">|</span>
+            <span class="text-rose-600">已有 48 只宠物通过本平台成功回家</span>
+        </div>
+        <button class="text-xs text-rose-600 hover:text-rose-700 font-medium underline">查看成功案例</button>
+    </div>
+</div>
+
+<!-- 主要内容 -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- 标签切换 -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0">
+        <div class="flex space-x-8 border-b border-stone-200 w-full sm:w-auto">
+            <button onclick="switchTab('lost')" id="tab-lost" class="tab-active pb-3 text-stone-800 font-semibold flex items-center space-x-2 transition-colors">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                <span>寻找走失宠物</span>
+                <span class="bg-rose-100 text-rose-600 text-xs px-2 py-0.5 rounded-full ml-1">42</span>
+            </button>
+            <button onclick="switchTab('found')" id="tab-found" class="pb-3 text-stone-500 font-medium flex items-center space-x-2 hover:text-stone-700 transition-colors">
+                <i data-lucide="hand-helping" class="w-4 h-4"></i>
+                <span>寻找宠物主人</span>
+                <span class="bg-sage-100 text-sage-600 text-xs px-2 py-0.5 rounded-full ml-1">15</span>
+            </button>
+        </div>
+
+        <!-- 快速筛选 -->
+        <div class="flex items-center space-x-3 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 hide-scrollbar">
+            <select class="bg-white border border-stone-200 text-stone-700 text-sm rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent cursor-pointer shadow-sm">
+                <option>全部地区</option>
+                <option>朝阳区</option>
+                <option>海淀区</option>
+                <option>东城区</option>
+                <option>西城区</option>
+            </select>
+            <select class="bg-white border border-stone-200 text-stone-700 text-sm rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent cursor-pointer shadow-sm">
+                <option>全部类型</option>
+                <option>狗狗</option>
+                <option>猫咪</option>
+                <option>其他</option>
+            </select>
+            <select class="bg-white border border-stone-200 text-stone-700 text-sm rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent cursor-pointer shadow-sm">
+                <option>时间范围</option>
+                <option>24小时内</option>
+                <option>7天内</option>
+                <option>30天内</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 地图区域（可折叠） -->
+    <div class="mb-8 bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="p-4 border-b border-stone-100 flex justify-between items-center bg-stone-50">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="map-pin" class="w-5 h-5 text-sage-600"></i>
+                <span class="font-semibold text-stone-800">丢失热点地图</span>
+                <span class="text-xs text-stone-500 ml-2">显示最近 30 天内的丢失地点</span>
+            </div>
+            <button onclick="toggleMap()" class="p-2 hover:bg-stone-200 rounded-lg transition-colors text-stone-500">
+                <i data-lucide="chevron-up" class="w-5 h-5 transform transition-transform" id="map-toggle-icon"></i>
+            </button>
+        </div>
+        <div id="map-container" class="h-64 bg-stone-100 relative overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?w=1200&h=400&fit=crop" alt="Map" class="w-full h-full object-cover opacity-50">
+
+            <!-- 模拟地图标记 -->
+            <div class="absolute top-1/3 left-1/4 map-marker cursor-pointer group">
+                <div class="w-8 h-8 bg-rose-500 rounded-full border-2 border-white flex items-center justify-center text-white shadow-lg animate-bounce-slight">
+                    <i data-lucide="cat" class="w-4 h-4"></i>
+                </div>
+                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-32 bg-white rounded-lg shadow-xl p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                    <p class="text-xs font-bold text-stone-800">毛豆</p>
+                    <p class="text-[10px] text-stone-500">丢失 2 小时</p>
+                </div>
+            </div>
+
+            <div class="absolute top-1/2 left-1/2 map-marker cursor-pointer group">
+                <div class="w-8 h-8 bg-amber-500 rounded-full border-2 border-white flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="dog" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <div class="absolute top-1/3 right-1/3 map-marker cursor-pointer group">
+                <div class="w-8 h-8 bg-sage-500 rounded-full border-2 border-white flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="hand-helping" class="w-4 h-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 列表内容 -->
+    <div id="lost-pets-list" class="space-y-6">
+
+        <!-- 紧急告示：24小时内 -->
+        <div class="flex items-center space-x-2 mb-4 text-rose-600">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            <span class="font-bold">紧急寻找（24小时内）</span>
+        </div>
+
+        <!-- 卡片 1：紧急 -->
+        <div class="card-hover bg-white rounded-2xl shadow-md overflow-hidden urgency-high">
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-72 h-64 md:h-auto relative bg-stone-100 flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1513245543132-31f507417b26?w=400&h=400&fit=crop" alt="Lost Cat" class="w-full h-full object-cover">
+                    <div class="absolute top-3 left-3 bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center space-x-1">
+                        <i data-lucide="clock" class="w-3 h-3"></i>
+                        <span>丢失 3 小时</span>
+                    </div>
+                    <div class="absolute bottom-3 right-3 reward-badge text-amber-700 text-xs font-bold px-3 py-1.5 rounded-full shadow-md border border-amber-200">
+                        悬赏 ¥2000
+                    </div>
+                </div>
+
+                <div class="flex-1 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-2xl font-bold text-stone-800 mb-1">毛豆</h3>
+                                <p class="text-stone-600 text-sm">英短蓝白 · 公 · 2岁 · 已绝育</p>
+                            </div>
+                            <button class="p-2 text-stone-400 hover:text-rose-500 transition-colors" onclick="sharePost()">
+                                <i data-lucide="share-2" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div class="flex items-start space-x-2">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-rose-500 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800">朝阳区建国路 88 号附近</p>
+                                    <p class="text-xs text-stone-500">SOHO现代城小区南门</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <i data-lucide="calendar" class="w-5 h-5 text-rose-500 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800">2024年1月15日</p>
+                                    <p class="text-xs text-stone-500">下午 14:30 左右</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-rose-50 rounded-xl p-4 mb-4 border border-rose-100">
+                            <p class="text-sm text-stone-700 leading-relaxed">
+                                <span class="font-semibold text-rose-700">特征：</span>
+                                背部有一块白色心形图案，鼻子上有小黑点，胆小怕生但听到零食袋声音会过来。走丢时戴着红色项圈，上面有联系电话。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4 border-t border-stone-100">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover border border-stone-200">
+                            <div>
+                                <p class="text-sm font-semibold text-stone-800">王女士</p>
+                                <p class="text-xs text-stone-500">2分钟前更新</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3 w-full sm:w-auto">
+                            <button onclick="contactOwner('phone')" class="flex-1 sm:flex-none bg-stone-800 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-stone-700 transition-all flex items-center justify-center space-x-2">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                                <span>电话</span>
+                            </button>
+                            <button onclick="contactOwner('wechat')" class="flex-1 sm:flex-none bg-sage-500 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-sage-600 transition-all flex items-center justify-center space-x-2">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>微信</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 卡片 2：较紧急 -->
+        <div class="card-hover bg-white rounded-2xl shadow-md overflow-hidden urgency-medium">
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-72 h-64 md:h-auto relative bg-stone-100 flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&h=400&fit=crop" alt="Lost Dog" class="w-full h-full object-cover">
+                    <div class="absolute top-3 left-3 bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center space-x-1">
+                        <i data-lucide="clock" class="w-3 h-3"></i>
+                        <span>丢失 2 天</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-2xl font-bold text-stone-800 mb-1">可乐</h3>
+                                <p class="text-stone-600 text-sm">柯基 · 母 · 3岁</p>
+                            </div>
+                            <button class="p-2 text-stone-400 hover:text-amber-500 transition-colors" onclick="sharePost()">
+                                <i data-lucide="share-2" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div class="flex items-start space-x-2">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800">朝阳区红领巾公园</p>
+                                    <p class="text-xs text-stone-500">东门广场附近</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <i data-lucide="calendar" class="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800">2024年1月13日</p>
+                                    <p class="text-xs text-stone-500">上午 10:00</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 rounded-xl p-4 mb-4 border border-amber-100">
+                            <p class="text-sm text-stone-700 leading-relaxed">
+                                <span class="font-semibold text-amber-700">特征：</span>
+                                黄白双色，腿很短，走起来屁股一扭一扭。叫名字会有反应。可能在公园里追球时跑丢了，最后一次被看到是往南门方向跑。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4 border-t border-stone-100">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover border border-stone-200">
+                            <div>
+                                <p class="text-sm font-semibold text-stone-800">李先生</p>
+                                <p class="text-xs text-stone-500">1小时前更新线索</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3 w-full sm:w-auto">
+                            <button onclick="contactOwner('phone')" class="flex-1 sm:flex-none bg-stone-800 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-stone-700 transition-all flex items-center justify-center space-x-2">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                                <span>联系</span>
+                            </button>
+                            <button onclick="viewDetails('kele')" class="flex-1 sm:flex-none border border-stone-300 text-stone-700 px-6 py-2.5 rounded-xl font-semibold hover:bg-stone-50 transition-all">
+                                查看详情
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 时间线线索 -->
+        <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-sage-500">
+            <h4 class="font-bold text-stone-800 mb-4 flex items-center">
+                <i data-lucide="footprints" class="w-5 h-5 mr-2 text-sage-600"></i>
+                最新线索（可乐）
+            </h4>
+            <div class="space-y-4 relative pl-4 border-l-2 border-stone-200 ml-2">
+                <div class="relative">
+                    <div class="absolute -left-[21px] w-3 h-3 bg-sage-500 rounded-full timeline-dot"></div>
+                    <div class="mb-1 flex justify-between items-start">
+                        <span class="text-sm font-semibold text-stone-800">有人看到在公园南门便利店</span>
+                        <span class="text-xs text-stone-500">3小时前</span>
+                    </div>
+                    <p class="text-xs text-stone-600">目击者称看到一只类似柯基的狗狗在店门口徘徊，但不确定是否进入店内。</p>
+                </div>
+                <div class="relative opacity-60">
+                    <div class="absolute -left-[21px] w-3 h-3 bg-stone-300 rounded-full"></div>
+                    <div class="mb-1 flex justify-between items-start">
+                        <span class="text-sm font-medium text-stone-700">在公园监控最后出现</span>
+                        <span class="text-xs text-stone-400">1天前</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 卡片 3：普通 -->
+        <div class="card-hover bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden urgency-low">
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-72 h-64 md:h-auto relative bg-stone-100 flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=400&fit=crop" alt="Lost Cat" class="w-full h-full object-cover opacity-90">
+                    <div class="absolute top-3 left-3 bg-stone-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center space-x-1">
+                        <i data-lucide="clock" class="w-3 h-3"></i>
+                        <span>丢失 5 天</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-2xl font-bold text-stone-800 mb-1">咪咪</h3>
+                                <p class="text-stone-600 text-sm">橘猫 · 公 · 1岁</p>
+                            </div>
+                            <button class="p-2 text-stone-400 hover:text-stone-600 transition-colors" onclick="sharePost()">
+                                <i data-lucide="share-2" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div class="flex items-start space-x-2">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-sage-600 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800">海淀区中关村大街</p>
+                                    <p class="text-xs text-stone-500">科贸电子城附近</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <i data-lucide="calendar" class="w-5 h-5 text-sage-600 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800">2024年1月10日</p>
+                                    <p class="text-xs text-stone-500">晚上 20:00</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-sage-50 rounded-xl p-4 mb-4 border border-sage-100">
+                            <p class="text-sm text-stone-700 leading-relaxed">
+                                <span class="font-semibold text-sage-700">特征：</span>
+                                全橘色，没有白毛，体型偏胖（约12斤），脖子上有红色项圈。性格亲人，可能会主动蹭路人。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4 border-t border-stone-100">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover border border-stone-200">
+                            <div>
+                                <p class="text-sm font-semibold text-stone-800">张同学</p>
+                                <p class="text-xs text-stone-500">学生 · 手机可能无法及时接听</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3 w-full sm:w-auto">
+                            <button onclick="contactOwner('phone')" class="flex-1 sm:flex-none bg-stone-800 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-stone-700 transition-all flex items-center justify-center space-x-2">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                                <span>联系</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 寻主列表（默认隐藏） -->
+    <div id="found-pets-list" class="hidden space-y-6">
+        <div class="flex items-center space-x-2 mb-4 text-sage-600">
+            <i data-lucide="hand-helping" class="w-5 h-5"></i>
+            <span class="font-bold">捡到宠物寻找原主人</span>
+        </div>
+
+        <!-- 寻主卡片 1 -->
+        <div class="card-hover bg-white rounded-2xl shadow-md overflow-hidden border-l-4 border-sage-500">
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-72 h-64 md:h-auto relative bg-stone-100 flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=400&h=400&fit=crop" alt="Found Dog" class="w-full h-full object-cover">
+                    <div class="absolute top-3 left-3 bg-sage-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                        寻找主人
+                    </div>
+                </div>
+                <div class="flex-1 p-6">
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">捡到金毛犬</h3>
+                    <p class="text-stone-600 text-sm mb-4">于朝阳区大悦城停车场发现，性情温顺，会基本指令，疑似家养走失。</p>
+
+                    <div class="flex items-center space-x-2 mb-4 text-sm text-stone-600">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-sage-500"></i>
+                        <span>青年路地铁站附近</span>
+                        <span class="text-stone-300">|</span>
+                        <span class="text-stone-500">发布于 2 小时前</span>
+                    </div>
+
+                    <button class="bg-sage-500 text-white px-6 py-2 rounded-xl font-medium hover:bg-sage-600 transition-colors">
+                        我是主人
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载更多 -->
+    <div class="mt-12 text-center">
+        <button class="px-8 py-3 bg-white border border-stone-200 text-stone-600 rounded-full font-medium hover:border-sage-400 hover:text-sage-600 transition-all shadow-sm hover:shadow-md">
+            加载更多信息
+        </button>
+    </div>
+</div>
+
+<!-- 发布启示模态框 -->
+<div id="publish-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity" onclick="closePublishModal()"></div>
+    <div class="absolute inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl transform translate-x-full transition-transform duration-300" id="publish-panel">
+        <div class="h-full flex flex-col">
+            <div class="p-6 border-b border-stone-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-stone-800">发布寻宠启示</h3>
+                <button onclick="closePublishModal()" class="p-2 hover:bg-stone-100 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-6 h-6 text-stone-500"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- 类型选择 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="p-4 border-2 border-rose-500 bg-rose-50 rounded-2xl text-center">
+                        <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 text-rose-500"></i>
+                        <span class="font-semibold text-stone-800">寻找丢失宠物</span>
+                    </button>
+                    <button class="p-4 border-2 border-stone-200 rounded-2xl text-center hover:border-sage-400 transition-colors">
+                        <i data-lucide="hand-helping" class="w-8 h-8 mx-auto mb-2 text-stone-400"></i>
+                        <span class="font-semibold text-stone-600">寻找宠物主人</span>
+                    </button>
+                </div>
+
+                <!-- 表单 -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">宠物名字</label>
+                        <input type="text" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-rose-500 focus:border-transparent outline-none transition-all" placeholder="输入宠物名字">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1">种类</label>
+                            <select class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+                                <option>狗狗</option>
+                                <option>猫咪</option>
+                                <option>其他</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1">性别</label>
+                            <select class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+                                <option>公</option>
+                                <option>母</option>
+                                <option>未知</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">丢失地点</label>
+                        <div class="relative">
+                            <input type="text" class="w-full pl-10 pr-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-rose-500 outline-none" placeholder="搜索具体位置">
+                            <i data-lucide="map-pin" class="absolute left-3 top-3.5 w-5 h-5 text-stone-400"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">详细描述</label>
+                        <textarea rows="4" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-rose-500 outline-none resize-none" placeholder="描述宠物特征、丢失经过、联系方式等..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">上传照片</label>
+                        <div class="border-2 border-dashed border-stone-300 rounded-xl p-8 text-center hover:border-rose-400 transition-colors cursor-pointer">
+                            <i data-lucide="camera" class="w-8 h-8 mx-auto mb-2 text-stone-400"></i>
+                            <p class="text-sm text-stone-500">点击上传或拖拽照片到此处</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">悬赏金额（选填）</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-3.5 text-stone-500">¥</span>
+                            <input type="number" class="w-full pl-8 pr-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-rose-500 outline-none" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-stone-100">
+                <button class="w-full bg-rose-500 text-white py-4 rounded-xl font-bold hover:bg-rose-600 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    立即发布
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    function switchTab(tab) {
+        if (tab === 'lost') {
+            document.getElementById('lost-pets-list').classList.remove('hidden');
+            document.getElementById('found-pets-list').classList.add('hidden');
+            document.getElementById('tab-lost').classList.add('tab-active', 'text-stone-800', 'font-semibold');
+            document.getElementById('tab-lost').classList.remove('text-stone-500', 'font-medium');
+            document.getElementById('tab-found').classList.remove('tab-active', 'text-stone-800', 'font-semibold');
+            document.getElementById('tab-found').classList.add('text-stone-500', 'font-medium');
+        } else {
+            document.getElementById('lost-pets-list').classList.add('hidden');
+            document.getElementById('found-pets-list').classList.remove('hidden');
+            document.getElementById('tab-found').classList.add('tab-active', 'text-stone-800', 'font-semibold');
+            document.getElementById('tab-found').classList.remove('text-stone-500', 'font-medium');
+            document.getElementById('tab-lost').classList.remove('tab-active', 'text-stone-800', 'font-semibold');
+            document.getElementById('tab-lost').classList.add('text-stone-500', 'font-medium');
+        }
+    }
+
+    function toggleMap() {
+        const container = document.getElementById('map-container');
+        const icon = document.getElementById('map-toggle-icon');
+        if (container.style.height === '0px') {
+            container.style.height = '16rem';
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            container.style.height = '0px';
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    function openPublishModal() {
+        const modal = document.getElementById('publish-modal');
+        const panel = document.getElementById('publish-panel');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            panel.classList.remove('translate-x-full');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePublishModal() {
+        const modal = document.getElementById('publish-modal');
+        const panel = document.getElementById('publish-panel');
+        panel.classList.add('translate-x-full');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    function contactOwner(method) {
+        if (method === 'phone') {
+            alert('拨打电话: 138-0000-0000');
+        } else {
+            alert('微信号已复制到剪贴板');
+        }
+    }
+
+    function sharePost() {
+        alert('分享链接已复制，可以粘贴到朋友圈或微信群');
+    }
+
+    function viewDetails(id) {
+        alert('查看详细信息页面（带线索时间线）');
+    }
+</script>
+</body>
+</html>

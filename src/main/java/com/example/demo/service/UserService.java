@@ -1,141 +1,93 @@
 package com.example.demo.service;
 
-import com.example.demo.model.dto.*;
+import com.example.demo.exception.BusinessException;
 import com.example.demo.model.User;
+import com.example.demo.dto.SimpleRegisterRequest;
+import com.example.demo.model.enums.ErrorCode;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.util.JwtUtil;
-import jakarta.transaction.Transactional;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    public RegisterResponse register(RegisterRequest request) {
+    @Transactional
+    public User simpleRegister(SimpleRegisterRequest request) {
         // 检查用户名是否已存在
         if (userRepository.existsByUsername(request.getUsername())) {
-            return RegisterResponse.builder()
-                    .success(false)
-                    .message("用户名已被使用")
-                    .build();
+            throw new BusinessException(ErrorCode.USER_ALREADY_EXISTS);
         }
 
-        // 检查邮箱是否已存在
-        if (userRepository.existsByEmail(request.getEmail())) {
-            return RegisterResponse.builder()
-                    .success(false)
-                    .message("邮箱已被注册")
-                    .build();
-        }
-
-        // 创建用户实体
-        User user = new User();
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-//        user.setNickname(request.getNickname());
-//        user.setPhone(request.getPhone());
-//        user.setCreatedAt(LocalDateTime.now());
-//        user.setEnabled(true);
-
-//        // 处理头像上传
-//        if (avatar != null && !avatar.isEmpty()) {
-//            String avatarUrl = saveAvatar(avatar);
-//            user.setAvatarUrl(avatarUrl);
-//        }
-
-        // 保存用户
-        userRepository.save(user);
-
-        return RegisterResponse.builder()
-                .success(true)
-                .message("注册成功")
-                .userId(user.getId())
+        // 创建用户
+        User user = User.builder()
+                .username(request.getUsername())
+                .password(passwordEncoder.encode(request.getPassword()))
                 .build();
+
+        User savedUser = userRepository.save(user);
+        savedUser.setPassword(null); // 脱敏
+
+        return savedUser;
     }
 
-//    private String saveAvatar(MultipartFile file) {
-//        try {
-//            String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
-//            Path path = Paths.get("uploads/avatars/" + fileName);
-//            Files.createDirectories(path.getParent());
-//            Files.write(path, file.getBytes());
-//            return "/uploads/avatars/" + fileName;
-//        } catch (IOException e) {
-//            throw new RuntimeException("头像保存失败", e);
-//        }
-//    }
+    public boolean existsByUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
 
         @Autowired
-        private JwtUtil jwtUtil;
+        private HttpSession session;
 
-        @Transactional
-        public LoginResponse login(LoginRequest request) {
-            // 1. 查找用户
-            User user = userRepository.findByUsername(request.getUsername())
-                    .orElse(null);
-
-            if (user == null) {
-                return LoginResponse.builder()
-                        .success(false)
-                        .message("用户名或密码错误")
-                        .build();
+        public User login(String username, String password) {
+            // 1. 参数校验
+            if (!StringUtils.hasText(username) || !StringUtils.hasText(password)) {
+                throw new BusinessException("用户名或密码不能为空");
             }
 
-//            // 2. 检查账户是否启用
-//            if (!user.getEnabled()) {
-//                return LoginResponse.builder()
-//                        .success(false)
-//                        .message("账户已被禁用")
-//                        .build();
-//            }
+            System.out.println("111");
+            System.out.println(username);
+            // 2. 查询用户
+            User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("用户不存在"));
 
-            System.out.println("tttt");
-            System.out.println(user.getPassword());
-            // 3. 验证密码
-            if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-                return LoginResponse.builder()
-                        .success(false)
-                        .message("用户名或密码错误")
-                        .build();
+            if (user.getUsername().isEmpty()) {
+                throw new BusinessException("用户不存在");
+            }
+//
+//            // 3. 检查账户状态
+//            checkUserStatus(user);
+
+//            // 4. 检查是否被锁定（基于内存或Redis）
+//            checkLoginLock(user.getId());
+
+            // 5. 校验密码
+            if ( !password.equals(user.getPassword())) {
+//                handleLoginFail(user.getUser_id());
+
+                throw new BusinessException("密码错误");
             }
 
-//            // 4. 更新最后登录时间
-//            userRepository.updateLastLoginTime(user.getId(), LocalDateTime.now());
+            // 6. 登录成功处理
+//            handleLoginSuccess(user);
 
-            // 5. 生成 JWT Token
-            String token = jwtUtil.generateToken(user.getUsername());
+            // 7. 存入Session
+//            session.setAttribute("user_id", user);
 
-            // 6. 构建用户信息
-            UserDTO userDTO = UserDTO.builder()
-                    .id(user.getId())
-                    .username(user.getUsername())
-                    .email(user.getEmail())
-                    .build();
+            // 8. 脱敏处理（不返回密码）
+//            user.get().setPassword(null);
 
-            // 7. 返回响应
-            return LoginResponse.builder()
-                    .success(true)
-                    .message("登录成功")
-                    .token(token)
-                    .userDTO(userDTO)
-                    .redirectUrl("index.html")
-                    .build();
+            return user;
         }
-    }
 
+
+}

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>毛孩子社区 - Pet Sanctuary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: { 50: '#f6f7f4', 100: '#e8eae4', 200: '#d5d9ce', 500: '#8b9a7d', 600: '#6e7b63', 900: '#4a5243' },
+                        cream: '#faf9f6',
+                        terracotta: { 400: '#e09e8b', 500: '#d48570', 600: '#c26a55' },
+                    },
+                    animation: {
+                        'bounce-slight': 'bounceSlight 0.3s ease-in-out',
+                        'fade-up': 'fadeUp 0.4s ease-out',
+                        'scale-in': 'scaleIn 0.2s ease-out',
+                    },
+                    keyframes: {
+                        bounceSlight: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.2)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .masonry-grid {
+            column-count: 2;
+            column-gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            .masonry-grid { column-gap: 1.5rem; }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid { column-count: 3; column-gap: 2rem; }
+        }
+        @media (min-width: 1280px) {
+            .masonry-grid { column-count: 4; }
+        }
+        .break-inside-avoid { break-inside: avoid; margin-bottom: 1.5rem; }
+
+        .like-active svg {
+            fill: #f43f5e;
+            stroke: #f43f5e;
+            animation: bounceSlight 0.3s ease-in-out;
+        }
+
+        .image-hover-zoom {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .group:hover .image-hover-zoom {
+            transform: scale(1.05);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .story-ring {
+            background: linear-gradient(135deg, #8b9a7d 0%, #d48570 100%);
+            padding: 2px;
+            border-radius: 50%;
+        }
+        .story-ring-seen {
+            background: #e5e7eb;
+            padding: 2px;
+            border-radius: 50%;
+        }
+
+        .fab-shadow {
+            box-shadow: 0 8px 30px rgba(139, 154, 125, 0.4);
+        }
+
+        .glass-nav {
+            background: rgba(250, 249, 246, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .quick_post_info {
+            position: fixed;
+            inset: 0;  /* 等同于 top:0; right:0; bottom:0; left:0 */
+            background: rgba(0, 0, 0, 0.5);
+            display: grid;
+            place-items: center;  /* 水平和垂直同时居中 */
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body class="bg-cream text-stone-800 antialiased pb-20 lg:pb-0">
+
+<!-- 顶部导航 -->
+<nav class="fixed top-0 w-full z-40 glass-nav transition-all duration-300" id="navbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center space-x-2">
+                <div class="w-9 h-9 bg-gradient-to-tr from-sage-500 to-terracotta-400 rounded-xl flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </div>
+                <!-- 返回首页按钮 -->
+                <a href="index.html" class="flex items-center space-x-1 text-stone-500 hover:text-sage-600 transition-colors group px-2 py-1 rounded-lg hover:bg-sage-50">
+                    <i data-lucide="chevron-left" class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform"></i>
+                    <span class="text-sm font-medium hidden sm:inline">返回首页</span>
+                </a>
+                <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-sage-600 to-terracotta-600">毛孩子社区</span>
+            </div>
+
+            <!-- 标签切换 -->
+            <div class="hidden md:flex items-center space-x-1 bg-stone-100/50 rounded-full p-1">
+                <button onclick="switchFeed('follow')" id="tab-follow" class="px-6 py-2 rounded-full text-sm font-medium transition-all text-stone-500 hover:text-stone-800">
+                    关注
+                </button>
+                <button onclick="switchFeed('recommend')" id="tab-recommend" class="px-6 py-2 rounded-full text-sm font-medium transition-all bg-white text-stone-800 shadow-sm">
+                    推荐
+                </button>
+                <button onclick="switchFeed('nearby')" id="tab-nearby" class="px-6 py-2 rounded-full text-sm font-medium transition-all text-stone-500 hover:text-stone-800">
+                    附近
+                </button>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button class="p-2 text-stone-500 hover:text-sage-600 transition-colors relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
+                </button>
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sage-400 to-sage-600 p-0.5 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-full h-full rounded-full object-cover border-2 border-white">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端标签 -->
+    <div class="md:hidden flex justify-center space-x-6 py-2 border-t border-stone-100 text-sm font-medium">
+        <button class="text-stone-400">关注</button>
+        <button class="text-stone-800 border-b-2 border-sage-500 pb-1">推荐</button>
+        <button class="text-stone-400">附近</button>
+    </div>
+</nav>
+
+<!-- 故事/状态栏 -->
+<div class="pt-24 pb-4 bg-white border-b border-stone-100 overflow-x-auto hide-scrollbar">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex space-x-4 pb-2">
+            <!-- 我的故事 -->
+            <div class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0">
+                <div class="relative w-16 h-16">
+                    <div class="w-full h-full rounded-full bg-stone-100 flex items-center justify-center border-2 border-dashed border-stone-300">
+                        <i data-lucide="plus" class="w-6 h-6 text-stone-400"></i>
+                    </div>
+                </div>
+                <span class="text-xs text-stone-600">发布瞬间</span>
+
+            </div>
+
+            <!-- 其他用户故事 -->
+            <div class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0">
+                <div class="story-ring">
+                    <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=100&h=100&fit=crop" class="w-14 h-14 rounded-full object-cover border-2 border-white">
+                </div>
+                <span class="text-xs text-stone-600">小胖日常</span>
+            </div>
+
+            <div class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0">
+                <div class="story-ring">
+                    <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=100&h=100&fit=crop" class="w-14 h-14 rounded-full object-cover border-2 border-white">
+                </div>
+                <span class="text-xs text-stone-600">糯米酱</span>
+            </div>
+
+            <div class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0">
+                <div class="story-ring-seen">
+                    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=100&h=100&fit=crop" class="w-14 h-14 rounded-full object-cover border-2 border-white">
+                </div>
+                <span class="text-xs text-stone-500">柯基可乐</span>
+            </div>
+
+            <div class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0">
+                <div class="story-ring">
+                    <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=100&h=100&fit=crop" class="w-14 h-14 rounded-full object-cover border-2 border-white">
+                </div>
+                <span class="text-xs text-stone-600">大橘为重</span>
+            </div>
+
+            <div class="flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0">
+                <div class="story-ring">
+                    <img src="https://images.unsplash.com/photo-1585110396065-88b3290e6f5c?w=100&h=100&fit=crop" class="w-14 h-14 rounded-full object-cover border-2 border-white">
+                </div>
+                <span class="text-xs text-stone-600">垂耳兔</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-8">
+
+        <!-- 主内容流 -->
+        <main class="flex-1">
+            <!-- 发布框（仅在关注页显示） -->
+            <div id="quick-post" class="hidden bg-white rounded-2xl shadow-sm border border-stone-100 p-4 mb-6">
+                <div class="flex space-x-3">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover">
+                    <div class="flex-1">
+                        <input type="text"
+                               placeholder="分享你和毛孩子的日常..."
+                               class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sage-200 transition-all"
+                               onclick="openPostModal()">
+                        <div class="flex justify-between items-center mt-3">
+                            <div class="flex space-x-4 text-stone-400">
+                                <button class="hover:text-sage-600 transition-colors flex items-center space-x-1 text-sm">
+                                    <i data-lucide="image" class="w-4 h-4"></i>
+                                    <span>图片</span>
+                                </button>
+                                <button class="hover:text-sage-600 transition-colors flex items-center space-x-1 text-sm">
+                                    <i data-lucide="video" class="w-4 h-4"></i>
+                                    <span>视频</span>
+                                </button>
+                                <button class="hover:text-sage-600 transition-colors flex items-center space-x-1 text-sm">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                    <span>位置</span>
+                                </button>
+                            </div>
+                            <button onclick="openPostModal()" class="px-6 py-2 bg-sage-500 text-white rounded-full text-sm font-medium hover:bg-sage-600 transition-colors">
+                                发布
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 瀑布流内容 -->
+            <div class="masonry-grid" id="feed-container">
+
+                <!-- 帖子 1：多图 -->
+                <article class="break-inside-avoid bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group animate-fade-up">
+                    <div class="relative overflow-hidden">
+                        <div class="aspect-[4/5] bg-stone-100">
+                            <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&h=750&fit=crop" class="image-hover-zoom w-full h-full object-cover cursor-pointer">
+                        </div>
+                        <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="p-2 bg-black/30 backdrop-blur text-white rounded-full hover:bg-black/50 transition-colors">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-3 left-3 flex space-x-1">
+                            <span class="w-6 h-1 bg-white rounded-full"></span>
+                            <span class="w-1 h-1 bg-white/50 rounded-full"></span>
+                            <span class="w-1 h-1 bg-white/50 rounded-full"></span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full object-cover border border-stone-200 cursor-pointer">
+                                <div>
+                                    <p class="text-sm font-semibold text-stone-800 cursor-pointer hover:text-sage-600">小美养柯基</p>
+                                    <p class="text-xs text-stone-400">2小时前 · 北京朝阳</p>
+                                </div>
+                            </div>
+                            <button class="text-sage-600 text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-sage-50 transition-colors">
+                                + 关注
+                            </button>
+                        </div>
+
+                        <p class="text-sm text-stone-700 mb-3 leading-relaxed">
+                            今天的阳光太好了，带可乐来公园玩飞盘🥏 又是开心到模糊的一天！<span class="text-sage-600 hover:underline cursor-pointer">#柯基日常</span> <span class="text-sage-600 hover:underline cursor-pointer">#宠物公园</span>
+                        </p>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                            <div class="flex space-x-4">
+                                <button onclick="toggleLike(this)" class="like-btn flex items-center space-x-1 text-stone-500 hover:text-rose-500 transition-colors group">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart transition-transform group-hover:scale-110"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                    <span class="text-xs font-medium">234</span>
+                                </button>
+                                <button class="flex items-center space-x-1 text-stone-500 hover:text-sage-600 transition-colors">
+                                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                                    <span class="text-xs font-medium">18</span>
+                                </button>
+                                <button class="flex items-center space-x-1 text-stone-500 hover:text-sage-600 transition-colors">
+                                    <i data-lucide="bookmark" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <button class="text-stone-400 hover:text-stone-600">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 帖子 2：纯文字/小贴士 -->
+                <article class="break-inside-avoid bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-sm border border-amber-100 p-5 animate-fade-up" style="animation-delay: 0.1s">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <div class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+                        </div>
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wide">养宠小贴士</span>
+                    </div>
+                    <h3 class="font-bold text-stone-800 mb-2">夏季遛狗注意事项 ⚠️</h3>
+                    <p class="text-sm text-stone-700 mb-4 leading-relaxed">
+                        夏天地面温度很高，用手背贴地5秒，如果烫手就不要带狗狗出去散步了，容易烫伤肉垫。建议选择早晨7点前或晚上8点后出门。
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                            <span class="text-xs text-stone-600">王医生</span>
+                        </div>
+                        <span class="text-xs text-stone-400">1.2k 收藏</span>
+                    </div>
+                </article>
+
+                <!-- 帖子 3：视频 -->
+                <article class="break-inside-avoid bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group animate-fade-up" style="animation-delay: 0.2s">
+                    <div class="relative aspect-[3/4] bg-stone-900 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&h=800&fit=crop" class="w-full h-full object-cover opacity-90">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center cursor-pointer hover:scale-110 transition-transform">
+                                <i data-lucide="play" class="w-6 h-6 text-white ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-3 right-3 bg-black/50 text-white text-xs px-2 py-1 rounded">
+                            00:45
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-stone-700 mb-3">
+                            大橘压塌炕的慢动作回放 😂 这跳跃太优雅了（并不是）<span class="text-sage-600">#橘猫</span> <span class="text-sage-600">#胖猫</span>
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-stone-700">猫奴小李</span>
+                            </div>
+                            <button onclick="toggleLike(this)" class="like-btn flex items-center space-x-1 text-stone-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                <span class="text-xs">892</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 帖子 4 -->
+                <article class="break-inside-avoid bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group animate-fade-up" style="animation-delay: 0.3s">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1534361960057-19889db9621e?w=600&h=600&fit=crop" class="image-hover-zoom w-full aspect-square object-cover cursor-pointer">
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-stone-700 mb-3">
+                            给金毛洗澡真的是体力活，洗完吹干2小时 😅 但是香香的好好rua！<span class="text-sage-600">#金毛</span> <span class="text-sage-600">#洗澡日</span>
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-stone-700">金毛爸爸</span>
+                            </div>
+                            <button onclick="toggleLike(this)" class="like-btn flex items-center space-x-1 text-stone-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                <span class="text-xs">567</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 帖子 5：领养成功案例 -->
+                <article class="break-inside-avoid bg-gradient-to-br from-sage-50 to-sage-100 rounded-2xl shadow-sm border border-sage-200 p-5 animate-fade-up" style="animation-delay: 0.4s">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="px-2 py-1 bg-sage-500 text-white text-xs rounded-full">领养回访</span>
+                        <span class="text-xs text-stone-500">3天前</span>
+                    </div>
+                    <div class="flex gap-2 mb-3">
+                        <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=200&h=200&fit=crop" class="w-20 h-20 rounded-xl object-cover flex-1">
+                        <img src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=200&h=200&fit=crop" class="w-20 h-20 rounded-xl object-cover flex-1">
+                    </div>
+                    <h3 class="font-bold text-stone-800 mb-2">糯米回家一个月啦！</h3>
+                    <p class="text-sm text-stone-600 mb-3">
+                        从刚开始的胆小躲床底，到现在每天蹭头求撸，变化太大了。感谢@PetSanctuary  platform...
+                    </p>
+                    <div class="flex items-center justify-between pt-3 border-t border-sage-200">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                            <span class="text-xs text-stone-600">领养人Susan</span>
+                        </div>
+                        <span class="text-xs text-sage-600 font-medium">查看全文</span>
+                    </div>
+                </article>
+
+                <!-- 帖子 6 -->
+                <article class="break-inside-avoid bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group">
+                    <div class="p-4 pb-2">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <p class="text-sm font-semibold text-stone-800">兔兔那么可爱</p>
+                                <p class="text-xs text-stone-400">5小时前</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-stone-700 mb-3">
+                            求助！家里兔子最近不吃提摩西草只吃兔粮，怎么办呀？会不会胀气 😭
+                        </p>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <div class="bg-stone-50 rounded-xl p-3">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <div class="w-6 h-6 bg-sage-100 rounded-full flex items-center justify-center">
+                                    <i data-lucide="message-square" class="w-3 h-3 text-sage-600"></i>
+                                </div>
+                                <span class="text-xs font-medium text-stone-600">12 条建议</span>
+                            </div>
+                            <p class="text-xs text-stone-500 line-clamp-2">
+                                <span class="font-medium text-stone-700">异宠医生王大夫：</span>需要慢慢过渡，可以尝试把草剪碎混在粮里...
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 更多帖子... -->
+                <article class="break-inside-avoid bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1585110396065-88b3290e6f5c?w=600&h=800&fit=crop" class="w-full aspect-[3/4] object-cover">
+                    <div class="p-4">
+                        <p class="text-sm text-stone-700">
+                            垂耳兔的耳朵真的太治愈了，摸起来软软的 <span class="text-sage-600">#兔子</span> <span class="text-sage-600">#萌宠</span>
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="loadMore()" class="px-8 py-3 bg-white border border-stone-200 text-stone-600 rounded-full font-medium hover:border-sage-400 hover:text-sage-600 transition-all shadow-sm">
+                    加载更多动态
+                </button>
+            </div>
+        </main>
+
+        <!-- 侧边栏（桌面端） -->
+        <aside class="hidden lg:block lg:w-80 space-y-6">
+
+            <!-- 热门话题 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-100 p-5 sticky top-24">
+                <h3 class="font-bold text-stone-800 mb-4 flex items-center">
+                    <i data-lucide="hash" class="w-5 h-5 mr-2 text-sage-600"></i>
+                    热门话题
+                </h3>
+                <div class="space-y-3">
+                    <a href="#" class="flex items-center justify-between group">
+                        <div>
+                            <p class="font-medium text-stone-800 group-hover:text-sage-600 transition-colors">#晒晒你的宠物</p>
+                            <p class="text-xs text-stone-400">2.3w 参与</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-lg bg-stone-100 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                        </div>
+                    </a>
+                    <a href="#" class="flex items-center justify-between group">
+                        <div>
+                            <p class="font-medium text-stone-800 group-hover:text-sage-600 transition-colors">#新手养宠避坑</p>
+                            <p class="text-xs text-stone-400">1.8w 参与</p>
+                        </div>
+                    </a>
+                    <a href="#" class="flex items-center justify-between group">
+                        <div>
+                            <p class="font-medium text-stone-800 group-hover:text-sage-600 transition-colors">#宠物穿搭</p>
+                            <p class="text-xs text-stone-400">9,845 参与</p>
+                        </div>
+                    </a>
+                    <a href="#" class="flex items-center justify-between group">
+                        <div>
+                            <p class="font-medium text-stone-800 group-hover:text-sage-600 transition-colors">#自制宠物美食</p>
+                            <p class="text-xs text-stone-400">7,234 参与</p>
+                        </div>
+                    </a>
+                </div>
+                <button class="w-full mt-4 py-2 text-sage-600 text-sm font-medium hover:bg-sage-50 rounded-lg transition-colors">
+                    查看全部话题
+                </button>
+            </div>
+
+            <!-- 推荐关注 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-100 p-5">
+                <h3 class="font-bold text-stone-800 mb-4">推荐关注</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <p class="text-sm font-bold text-stone-800">王医生</p>
+                                <p class="text-xs text-stone-500">宠物医生</p>
+                            </div>
+                        </div>
+                        <button class="text-sage-600 text-xs font-medium px-3 py-1.5 border border-sage-200 rounded-full hover:bg-sage-50 transition-colors">
+                            关注
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <p class="text-sm font-bold text-stone-800">营养师Lisa</p>
+                                <p class="text-xs text-stone-500">宠物营养</p>
+                            </div>
+                        </div>
+                        <button class="text-sage-600 text-xs font-medium px-3 py-1.5 border border-sage-200 rounded-full hover:bg-sage-50 transition-colors">
+                            关注
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+    </div>
+</div>
+
+<!-- 悬浮发布按钮（移动端） -->
+<button onclick="openPostModal()" class="lg:hidden fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-tr from-sage-500 to-terracotta-500 text-white rounded-full fab-shadow flex items-center justify-center z-40 hover:scale-110 transition-transform">
+    <i data-lucide="plus" class="w-6 h-6"></i>
+</button>
+
+<!-- 发布模态框 -->
+<div id="post-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity" onclick="closePostModal()"></div>
+    <div class="absolute bottom-0 md:top-1/2 md:left-1/2 md:bottom-auto md:-translate-x-1/2 md:-translate-y-1/2 w-full md:w-[600px] bg-white md:rounded-3xl rounded-t-3xl shadow-2xl transform transition-transform duration-300 translate-y-full md:translate-y-0 md:scale-95 opacity-0" id="post-panel">
+
+        <!-- 移动端把手 -->
+        <div class="md:hidden w-full flex justify-center pt-3 pb-1" onclick="closePostModal()">
+            <div class="w-12 h-1.5 bg-stone-300 rounded-full"></div>
+        </div>
+
+        <div class="p-6 max-h-[90vh] md:max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-stone-800">发布动态</h3>
+                <button onclick="closePostModal()" class="p-2 hover:bg-stone-100 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-5 h-5 text-stone-500"></i>
+                </button>
+            </div>
+
+            <div class="flex space-x-3 mb-6">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover">
+                <div class="flex-1">
+                    <p class="font-semibold text-stone-800">我的昵称</p>
+                    <div class="flex items-center space-x-2 mt-1">
+                        <button class="flex items-center space-x-1 text-xs text-stone-500 bg-stone-100 px-2 py-1 rounded-full hover:bg-stone-200 transition-colors">
+                            <i data-lucide="globe" class="w-3 h-3"></i>
+                            <span>公开</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <textarea
+                    id="post-content"
+                    placeholder="分享你和毛孩子的故事...&#10;可以添加话题 #标签"
+                    class="w-full h-32 text-lg placeholder-stone-400 resize-none outline-none mb-4"
+                    oninput="updateCharCount(this)"></textarea>
+
+            <div class="flex items-center justify-between text-xs text-stone-400 mb-4">
+                <span id="char-count">0/500</span>
+            </div>
+
+            <!-- 图片预览区 -->
+            <div id="image-preview" class="hidden grid grid-cols-3 gap-2 mb-4">
+                <div class="relative aspect-square rounded-xl overflow-hidden bg-stone-100">
+                    <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=200&h=200&fit=crop" class="w-full h-full object-cover">
+                    <button class="absolute top-1 right-1 w-6 h-6 bg-black/50 rounded-full flex items-center justify-center text-white hover:bg-black/70">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <button class="aspect-square rounded-xl border-2 border-dashed border-stone-300 flex items-center justify-center text-stone-400 hover:border-sage-400 hover:text-sage-600 transition-colors">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- 工具栏 -->
+            <div class="flex items-center justify-between pt-4 border-t border-stone-100">
+                <div class="flex space-x-1">
+                    <button class="p-3 text-stone-500 hover:text-sage-600 hover:bg-sage-50 rounded-full transition-colors" onclick="toggleImagePreview()">
+                        <i data-lucide="image" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-3 text-stone-500 hover:text-sage-600 hover:bg-sage-50 rounded-full transition-colors">
+                        <i data-lucide="video" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-3 text-stone-500 hover:text-sage-600 hover:bg-sage-50 rounded-full transition-colors">
+                        <i data-lucide="smile" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-3 text-stone-500 hover:text-sage-600 hover:bg-sage-50 rounded-full transition-colors">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </button>
+                    <button class="p-3 text-stone-500 hover:text-sage-600 hover:bg-sage-50 rounded-full transition-colors">
+                        <i data-lucide="hash" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <button onclick="submitPost()" id="submit-btn" class="px-8 py-2.5 bg-sage-500 text-white rounded-full font-medium opacity-50 cursor-not-allowed transition-all" disabled>
+                    发布
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 成功提示 -->
+<div id="success-toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-stone-800 text-white px-6 py-3 rounded-full shadow-2xl z-50 hidden items-center space-x-2 animate-scale-in">
+    <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>
+    <span>发布成功！</span>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // 切换标签
+    function switchFeed(type) {
+        const tabs = ['follow', 'recommend', 'nearby'];
+        const quickPost = document.getElementById('quick-post');
+
+        tabs.forEach(tab => {
+            const btn = document.getElementById('tab-' + tab);
+            if (tab === type) {
+                btn.classList.add('bg-white', 'text-stone-800', 'shadow-sm');
+                btn.classList.remove('text-stone-500');
+            } else {
+                btn.classList.remove('bg-white', 'text-stone-800', 'shadow-sm');
+                btn.classList.add('text-stone-500');
+            }
+        });
+
+        // 仅在关注页显示发布框
+        if (type === 'follow') {
+            quickPost.classList.remove('hidden');
+        } else {
+            quickPost.classList.add('hidden');
+        }
+    }
+
+    // 点赞功能
+    function toggleLike(btn) {
+        btn.classList.toggle('like-active');
+        const countSpan = btn.querySelector('span');
+        let count = parseInt(countSpan.textContent);
+
+        if (btn.classList.contains('like-active')) {
+            count++;
+            // 创建粒子效果
+            createParticles(btn);
+        } else {
+            count--;
+        }
+        countSpan.textContent = count;
+    }
+
+    // 粒子效果
+    function createParticles(element) {
+        const rect = element.getBoundingClientRect();
+        const center = {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        };
+
+        for (let i = 0; i < 6; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'fixed w-2 h-2 bg-rose-500 rounded-full pointer-events-none z-50';
+            particle.style.left = center.x + 'px';
+            particle.style.top = center.y + 'px';
+            document.body.appendChild(particle);
+
+            const angle = (i / 6) * Math.PI * 2;
+            const velocity = 50;
+            const tx = Math.cos(angle) * velocity;
+            const ty = Math.sin(angle) * velocity;
+
+            particle.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+            ], {
+                duration: 600,
+                easing: 'cubic-bezier(0, .9, .57, 1)'
+            }).onfinish = () => particle.remove();
+        }
+    }
+
+    // 发布模态框
+    function openPostModal() {
+        const modal = document.getElementById('post-modal');
+        const panel = document.getElementById('post-panel');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            panel.classList.remove('translate-y-full', 'md:scale-95', 'opacity-0');
+            panel.classList.add('md:scale-100', 'opacity-100');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePostModal() {
+        const modal = document.getElementById('post-modal');
+        const panel = document.getElementById('post-panel');
+        panel.classList.add('translate-y-full', 'md:scale-95', 'opacity-0');
+        panel.classList.remove('md:scale-100', 'opacity-100');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    // 字数统计
+    function updateCharCount(textarea) {
+        const count = textarea.value.length;
+        const countSpan = document.getElementById('char-count');
+        const submitBtn = document.getElementById('submit-btn');
+
+        countSpan.textContent = count + '/500';
+
+        if (count > 0 && count <= 500) {
+            submitBtn.removeAttribute('disabled');
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            submitBtn.classList.add('hover:bg-sage-600', 'shadow-lg');
+        } else {
+            submitBtn.setAttribute('disabled', 'true');
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            submitBtn.classList.remove('hover:bg-sage-600', 'shadow-lg');
+        }
+    }
+
+    // 图片预览
+    function toggleImagePreview() {
+        const preview = document.getElementById('image-preview');
+        preview.classList.toggle('hidden');
+    }
+
+    /**
+     * 提交信息发布
+     * @param {Object} postData - 发布的数据
+     * @param {string} postData.title - 标题
+     * @param {string} postData.content - 内容
+     * @param {number} postData.categoryId - 分类ID
+     */
+    async function submitPost() {
+        const postData = {
+            content: document.getElementById('post-content').value,
+            // 其他字段...
+        };
+        try {
+            const response = await fetch('/api/infopost', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // 如果需要认证，添加 token：
+                    // 'Authorization': 'Bearer ' + localStorage.getItem('token')
+                },
+                body: JSON.stringify(postData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                console.log('发布成功:', result);
+                alert('信息发布成功！');
+                // 可选：跳转到详情页或列表页
+                // window.location.href = '/post/' + result.id;
+
+                setTimeout(() => {
+                    closePostModal();
+                    showToast();
+                    btn.textContent = originalText;
+                    document.getElementById('post-content').value = '';
+                    document.getElementById('char-count').textContent = '0/500';
+                    btn.setAttribute('disabled', 'true');
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }, 5);
+
+                return result;
+
+            } else {
+                throw new Error(result.message || '发布失败');
+            }
+        } catch (error) {
+            console.error('发布失败:', error);
+            alert('发布失败: ' + error.message);
+            throw error;
+        }
+    }
+
+    // // 调用示例
+    // document.getElementById('submitBtn').addEventListener('click', async () => {
+    //     const postData = {
+    //         title: document.getElementById('title').value,
+    //         content: document.getElementById('content').value,
+    //         categoryId: parseInt(document.getElementById('category').value),
+    //         // 其他字段...
+    //     };
+    //
+    //     try {
+    //         await submitPost(postData);
+    //         // 清空表单
+    //         document.getElementById('postForm').reset();
+    //     } catch (error) {
+    //         // 错误已在函数内处理
+    //     }
+    // });
+
+    // 提交发布
+    // function submitPost() {
+    //     const btn = document.getElementById('submit-btn');
+    //     const originalText = btn.textContent;
+    //     btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+    //
+    //     setTimeout(() => {
+    //         closePostModal();
+    //         showToast();
+    //         btn.textContent = originalText;
+    //         document.getElementById('post-content').value = '';
+    //         document.getElementById('char-count').textContent = '0/500';
+    //         btn.setAttribute('disabled', 'true');
+    //         btn.classList.add('opacity-50', 'cursor-not-allowed');
+    //     }, 1500);
+    // }
+
+    function showToast() {
+        const toast = document.getElementById('success-toast');
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+        }, 3000);
+    }
+
+    // 加载更多
+    function loadMore() {
+        const btn = event.target;
+        btn.innerHTML = '<svg class="animate-spin h-5 w-5 mr-2 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>加载中...';
+        setTimeout(() => {
+            btn.textContent = '没有更多动态了';
+            btn.disabled = true;
+        }, 1500);
+    }
+
+    // 导航栏滚动隐藏（移动端优化）
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+        const navbar = document.getElementById('navbar');
+        const currentScroll = window.pageYOffset;
+
+        if (currentScroll > lastScroll && currentScroll > 100) {
+            navbar.style.transform = 'translateY(-100%)';
+        } else {
+            navbar.style.transform = 'translateY(0)';
+        }
+        lastScroll = currentScroll;
+    });
+
+
+</script>
+</body>
+</html>

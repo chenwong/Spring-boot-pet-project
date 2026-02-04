@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>养宠知识库 - Pet Sanctuary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+          },
+          colors: {
+            sage: { 50: '#f6f7f4', 100: '#e8eae4', 200: '#d5d9ce', 500: '#8b9a7d', 600: '#6e7b63', 900: '#4a5243' },
+            cream: '#faf9f6',
+            amber: { 50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b' },
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.5s ease-out',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .article-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .article-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+    }
+    .category-pill {
+      transition: all 0.2s;
+    }
+    .category-pill.active {
+      background-color: #8b9a7d;
+      color: white;
+      box-shadow: 0 4px 12px rgba(139, 154, 125, 0.3);
+    }
+    .category-pill:not(.active):hover {
+      background-color: #e8eae4;
+      transform: translateY(-2px);
+    }
+    .progress-bar {
+      transition: width 0.3s ease;
+    }
+    .bookmark-btn.active svg {
+      fill: #f43f5e;
+      stroke: #f43f5e;
+    }
+    .tag-popular::before {
+      content: '🔥';
+      margin-right: 4px;
+    }
+    .tag-new::before {
+      content: '✨';
+      margin-right: 4px;
+    }
+    .expert-badge {
+      background: linear-gradient(135deg, #8b9a7d 0%, #6e7b63 100%);
+    }
+    .read-time::before {
+      content: '•';
+      margin: 0 6px;
+      color: #d5d9ce;
+    }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 768px) {
+      .content-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .content-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .content-grid .featured {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 antialiased">
+
+<!-- 导航栏 -->
+<nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 bg-sage-500 rounded-xl flex items-center justify-center text-white">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <!-- 返回首页按钮 -->
+        <a href="index.html" class="flex items-center space-x-1 text-stone-500 hover:text-sage-600 transition-colors group px-2 py-1 rounded-lg hover:bg-sage-50">
+          <i data-lucide="chevron-left" class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform"></i>
+          <span class="text-sm font-medium hidden sm:inline">返回首页</span>
+        </a>
+        <span class="text-lg font-bold text-stone-800">养宠知识库</span>
+      </div>
+
+      <div class="hidden md:flex items-center space-x-1 text-sm font-medium text-stone-600 bg-stone-100 rounded-full px-1 py-1">
+        <button class="px-4 py-1.5 rounded-full bg-white text-stone-800 shadow-sm">文章</button>
+        <button class="px-4 py-1.5 rounded-full text-stone-600 hover:text-stone-800 transition-colors">视频</button>
+        <button class="px-4 py-1.5 rounded-full text-stone-600 hover:text-stone-800 transition-colors">问答</button>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <button class="p-2 text-stone-500 hover:text-sage-600 transition-colors">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+        </button>
+        <button class="hidden sm:flex items-center space-x-2 bg-sage-500 hover:bg-sage-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all shadow-md hover:shadow-lg">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          <span>写科普</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- 搜索 Hero 区 -->
+<div class="bg-gradient-to-b from-sage-50 to-cream pt-12 pb-8 px-4">
+  <div class="max-w-4xl mx-auto text-center">
+    <h1 class="text-3xl md:text-4xl font-bold text-stone-800 mb-4">探索科学养宠的<span class="text-sage-600">每一个角落</span></h1>
+    <p class="text-stone-600 mb-8">从新手入门到专业养护，这里有你需要的一切知识</p>
+
+    <div class="relative max-w-2xl mx-auto mb-8">
+      <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+        <i data-lucide="search" class="w-5 h-5 text-stone-400"></i>
+      </div>
+      <input type="text"
+             placeholder="搜索话题，例如：新手养狗、猫咪绝育、驱虫时间..."
+             class="w-full pl-12 pr-32 py-4 bg-white border-2 border-stone-200 rounded-2xl text-stone-700 placeholder-stone-400 focus:border-sage-500 focus:ring-4 focus:ring-sage-100 outline-none transition-all shadow-sm"
+             id="search-input">
+      <button class="absolute right-2 top-2 bottom-2 bg-sage-500 hover:bg-sage-600 text-white px-6 rounded-xl font-medium transition-colors">
+        搜索
+      </button>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-2 text-sm">
+      <span class="text-stone-500 mr-2">热门搜索：</span>
+      <button class="px-3 py-1 bg-white border border-stone-200 rounded-full text-stone-600 hover:border-sage-400 hover:text-sage-600 transition-colors">首次免疫</button>
+      <button class="px-3 py-1 bg-white border border-stone-200 rounded-full text-stone-600 hover:border-sage-400 hover:text-sage-600 transition-colors">分离焦虑</button>
+      <button class="px-3 py-1 bg-white border border-stone-200 rounded-full text-stone-600 hover:border-sage-400 hover:text-sage-600 transition-colors">自制猫饭</button>
+      <button class="px-3 py-1 bg-white border border-stone-200 rounded-full text-stone-600 hover:border-sage-400 hover:text-sage-600 transition-colors">换粮过渡期</button>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- 分类导航 -->
+  <div class="flex overflow-x-auto pb-4 mb-8 gap-3 hide-scrollbar sticky top-16 z-30 bg-cream/95 backdrop-blur py-2">
+    <button onclick="filterCategory('all')" class="category-pill active px-6 py-2.5 rounded-full bg-stone-200 text-stone-700 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="layout-grid" class="w-4 h-4"></i>
+      <span>全部</span>
+    </button>
+    <button onclick="filterCategory('dog')" class="category-pill px-6 py-2.5 rounded-full bg-white border border-stone-200 text-stone-600 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="dog" class="w-4 h-4"></i>
+      <span>狗狗百科</span>
+    </button>
+    <button onclick="filterCategory('cat')" class="category-pill px-6 py-2.5 rounded-full bg-white border border-stone-200 text-stone-600 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="cat" class="w-4 h-4"></i>
+      <span>猫咪百科</span>
+    </button>
+    <button onclick="filterCategory('health')" class="category-pill px-6 py-2.5 rounded-full bg-white border border-stone-200 text-stone-600 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="stethoscope" class="w-4 h-4"></i>
+      <span>医疗保健</span>
+    </button>
+    <button onclick="filterCategory('food')" class="category-pill px-6 py-2.5 rounded-full bg-white border border-stone-200 text-stone-600 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="utensils" class="w-4 h-4"></i>
+      <span>营养饮食</span>
+    </button>
+    <button onclick="filterCategory('behavior')" class="category-pill px-6 py-2.5 rounded-full bg-white border border-stone-200 text-stone-600 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="brain" class="w-4 h-4"></i>
+      <span>行为训练</span>
+    </button>
+    <button onclick="filterCategory('newbie')" class="category-pill px-6 py-2.5 rounded-full bg-white border border-stone-200 text-stone-600 font-medium whitespace-nowrap flex items-center space-x-2">
+      <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+      <span>新手必读</span>
+    </button>
+  </div>
+
+  <!-- 精选专题 -->
+  <div class="mb-12">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-stone-800 flex items-center">
+        <i data-lucide="sparkles" class="w-6 h-6 mr-2 text-amber-500"></i>
+        精选专题
+      </h2>
+      <a href="#" class="text-sage-600 hover:text-sage-700 font-medium text-sm flex items-center">
+        查看全部 <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+      </a>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="group cursor-pointer">
+        <div class="relative h-48 rounded-2xl overflow-hidden mb-3">
+          <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <span class="text-xs font-bold bg-amber-500 px-2 py-1 rounded-md mb-2 inline-block">新手必看</span>
+            <h3 class="font-bold text-lg">第一次养狗完全指南</h3>
+            <p class="text-sm text-white/80 mt-1">从准备到接回家，7天成为合格铲屎官</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-stone-500">
+          <span class="flex items-center"><i data-lucide="file-text" class="w-4 h-4 mr-1"></i> 12 篇文章</span>
+          <span class="flex items-center"><i data-lucide="users" class="w-4 h-4 mr-1"></i> 2.3w 人在学</span>
+        </div>
+      </div>
+
+      <div class="group cursor-pointer">
+        <div class="relative h-48 rounded-2xl overflow-hidden mb-3">
+          <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <span class="text-xs font-bold bg-sage-500 px-2 py-1 rounded-md mb-2 inline-block">健康护理</span>
+            <h3 class="font-bold text-lg">猫咪疫苗接种全攻略</h3>
+            <p class="text-sm text-white/80 mt-1">时间线、注意事项、副作用应对</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-stone-500">
+          <span class="flex items-center"><i data-lucide="file-text" class="w-4 h-4 mr-1"></i> 8 篇文章</span>
+          <span class="flex items-center"><i data-lucide="users" class="w-4 h-4 mr-1"></i> 1.8w 人在学</span>
+        </div>
+      </div>
+
+      <div class="group cursor-pointer">
+        <div class="relative h-48 rounded-2xl overflow-hidden mb-3">
+          <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <span class="text-xs font-bold bg-blue-500 px-2 py-1 rounded-md mb-2 inline-block">行为心理</span>
+            <h3 class="font-bold text-lg">解读狗狗的肢体语言</h3>
+            <p class="text-sm text-white/80 mt-1">摇尾巴不一定代表开心，教你读懂它</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-stone-500">
+          <span class="flex items-center"><i data-lucide="file-text" class="w-4 h-4 mr-1"></i> 15 篇文章</span>
+          <span class="flex items-center"><i data-lucide="users" class="w-4 h-4 mr-1"></i> 3.1w 人在学</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文章列表 -->
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    <!-- 主内容区 -->
+    <div class="flex-1">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-stone-800">最新文章</h2>
+        <div class="flex items-center space-x-2 text-sm">
+          <span class="text-stone-500">排序：</span>
+          <select class="bg-transparent font-medium text-stone-800 focus:outline-none cursor-pointer">
+            <option>综合推荐</option>
+            <option>最新发布</option>
+            <option>阅读最多</option>
+            <option>收藏最多</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="content-grid" id="article-grid">
+
+        <!-- 特色文章（占2x2） -->
+        <article class="article-card featured relative bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group cursor-pointer">
+          <div class="relative h-64 lg:h-96 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=800&h=600&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="tag-popular px-3 py-1 bg-rose-500 text-white text-xs font-bold rounded-full">热门</span>
+              <span class="px-3 py-1 bg-black/50 backdrop-blur text-white text-xs font-bold rounded-full">狗狗健康</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <h3 class="text-2xl font-bold text-stone-800 mb-3 group-hover:text-sage-600 transition-colors">狗狗每年都要打疫苗吗？核心疫苗与非核心疫苗的区别</h3>
+            <p class="text-stone-600 mb-4 line-clamp-2">很多铲屎官都有疑问：狗狗小时候打完了疫苗，成年后还需要每年打吗？这篇文章详细解答了关于犬用疫苗的所有问题，包括核心疫苗（犬瘟、细小、狂犬）的保护期，以及非核心疫苗（如钩端螺旋体、冠状病毒）的选择建议...</p>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover border border-stone-200">
+                <div>
+                  <p class="text-sm font-semibold text-stone-800">王兽医</p>
+                  <p class="text-xs text-stone-500 flex items-center">
+                    <span class="expert-badge text-white text-[10px] px-1.5 py-0.5 rounded mr-1">认证</span>
+                    执业兽医师 · 10年经验
+                  </p>
+                </div>
+              </div>
+              <span class="text-sm text-stone-400">8分钟阅读</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 普通文章卡片 -->
+        <article class="article-card bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group cursor-pointer">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute top-3 right-3">
+              <button onclick="toggleBookmark(this)" class="bookmark-btn p-2 bg-white/90 backdrop-blur rounded-full shadow-sm hover:shadow-md transition-all">
+                <i data-lucide="bookmark" class="w-4 h-4 text-stone-400"></i>
+              </button>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2 text-xs text-stone-500">
+              <span class="text-sage-600 font-medium">猫咪行为</span>
+              <span class="read-time">5分钟阅读</span>
+            </div>
+            <h3 class="font-bold text-lg text-stone-800 mb-2 group-hover:text-sage-600 transition-colors line-clamp-2">为什么猫会在凌晨4点跑酷？如何调整猫咪的作息</h3>
+            <p class="text-sm text-stone-600 line-clamp-2">深夜被猫咪蹦迪吵醒是很多铲屎官的噩梦，其实这是猫的自然捕猎本能...</p>
+
+            <div class="mt-4 flex items-center justify-between pt-4 border-t border-stone-100">
+              <div class="flex items-center space-x-2">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-xs text-stone-600">李敏</span>
+              </div>
+              <div class="flex items-center space-x-3 text-stone-400 text-xs">
+                <span class="flex items-center"><i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i> 3.2k</span>
+                <span class="flex items-center"><i data-lucide="heart" class="w-3.5 h-3.5 mr-1"></i> 456</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="article-card bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group cursor-pointer">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1585846888147-3fe14c130048?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute top-3 right-3">
+              <button onclick="toggleBookmark(this)" class="bookmark-btn p-2 bg-white/90 backdrop-blur rounded-full shadow-sm hover:shadow-md transition-all">
+                <i data-lucide="bookmark" class="w-4 h-4 text-stone-400"></i>
+              </button>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2 text-xs text-stone-500">
+              <span class="text-sage-600 font-medium">营养饮食</span>
+              <span class="read-time">6分钟阅读</span>
+            </div>
+            <h3 class="font-bold text-lg text-stone-800 mb-2 group-hover:text-sage-600 transition-colors line-clamp-2">自制鲜食配方：适合老年犬的关节保养餐</h3>
+            <p class="text-sm text-stone-600 line-clamp-2">随着年龄增长，狗狗的关节会出现退化。这份配方加入了绿唇贻贝和姜黄...</p>
+
+            <div class="mt-4 flex items-center justify-between pt-4 border-t border-stone-100">
+              <div class="flex items-center space-x-2">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-xs text-stone-600">营养师小陈</span>
+              </div>
+              <div class="flex items-center space-x-3 text-stone-400 text-xs">
+                <span class="flex items-center"><i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i> 1.8k</span>
+                <span class="flex items-center"><i data-lucide="heart" class="w-3.5 h-3.5 mr-1"></i> 234</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="article-card bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group cursor-pointer">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute top-3 left-3">
+              <span class="tag-new px-3 py-1 bg-blue-500 text-white text-xs font-bold rounded-full">最新</span>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2 text-xs text-stone-500">
+              <span class="text-sage-600 font-medium">新手必读</span>
+              <span class="read-time">4分钟阅读</span>
+            </div>
+            <h3 class="font-bold text-lg text-stone-800 mb-2 group-hover:text-sage-600 transition-colors line-clamp-2">接猫回家第一天：必须做的10件事</h3>
+            <p class="text-sm text-stone-600 line-clamp-2">环境准备、应激反应应对、第一餐怎么喂...超全清单帮你度过手忙脚乱的第一天</p>
+
+            <div class="mt-4 flex items-center justify-between pt-4 border-t border-stone-100">
+              <div class="flex items-center space-x-2">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-xs text-stone-600">喵星人</span>
+              </div>
+              <div class="flex items-center space-x-3 text-stone-400 text-xs">
+                <span class="flex items-center"><i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i> 892</span>
+                <span class="flex items-center"><i data-lucide="heart" class="w-3.5 h-3.5 mr-1"></i> 167</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 视频卡片 -->
+        <article class="article-card bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group cursor-pointer">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1534361960057-19889db9621e?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-black/20 flex items-center justify-center group-hover:bg-black/30 transition-colors">
+              <div class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="play" class="w-5 h-5 text-stone-800 ml-1"></i>
+              </div>
+            </div>
+            <span class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded">12:34</span>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2 text-xs text-stone-500">
+              <span class="flex items-center text-rose-500 font-medium"><i data-lucide="video" class="w-3 h-3 mr-1"></i>视频</span>
+              <span class="text-stone-500">训练教程</span>
+            </div>
+            <h3 class="font-bold text-lg text-stone-800 mb-2 group-hover:text-sage-600 transition-colors">三步教会狗狗定点上厕所</h3>
+            <p class="text-sm text-stone-600 line-clamp-2">实操演示，包括错误纠正方法，适合3-6个月幼犬</p>
+
+            <div class="mt-4 flex items-center justify-between pt-4 border-t border-stone-100">
+              <div class="flex items-center space-x-2">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-xs text-stone-600">训犬师阿明</span>
+              </div>
+              <div class="flex items-center space-x-3 text-stone-400 text-xs">
+                <span class="flex items-center"><i data-lucide="play-circle" class="w-3.5 h-3.5 mr-1"></i> 5.6k</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="article-card bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden group cursor-pointer">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=600&h=400&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2 text-xs text-stone-500">
+              <span class="text-sage-600 font-medium">医疗保健</span>
+              <span class="read-time">8分钟阅读</span>
+            </div>
+            <h3 class="font-bold text-lg text-stone-800 mb-2 group-hover:text-sage-600 transition-colors line-clamp-2">猫咪呕吐的6种类型与应对：什么时候需要马上去医院</h3>
+            <p class="text-sm text-stone-600 line-clamp-2">吐毛球、吐黄水、吐食物...不同呕吐物代表不同问题，附图解</p>
+
+            <div class="mt-4 flex items-center justify-between pt-4 border-t border-stone-100">
+              <div class="flex items-center space-x-2">
+                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-xs text-stone-600 flex items-center">
+                                        <span class="expert-badge text-white text-[10px] px-1 rounded mr-1">认证</span>
+                                        张医生
+                                    </span>
+              </div>
+              <div class="flex items-center space-x-3 text-stone-400 text-xs">
+                <span class="flex items-center"><i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i> 12k</span>
+                <span class="flex items-center"><i data-lucide="heart" class="w-3.5 h-3.5 mr-1"></i> 1.2k</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="mt-12 text-center">
+        <button onclick="loadMoreArticles()" class="px-8 py-3 bg-white border border-stone-200 text-stone-600 rounded-full font-medium hover:border-sage-400 hover:text-sage-600 transition-all shadow-sm hover:shadow-md inline-flex items-center space-x-2 group">
+          <span>加载更多文章</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 group-hover:translate-y-1 transition-transform"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <aside class="lg:w-80 space-y-6">
+
+      <!-- 专家在线 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-100 p-6">
+        <h3 class="font-bold text-stone-800 mb-4 flex items-center">
+          <i data-lucide="user-check" class="w-5 h-5 mr-2 text-sage-600"></i>
+          认证专家在线
+        </h3>
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3 p-3 bg-sage-50 rounded-xl cursor-pointer hover:bg-sage-100 transition-colors">
+            <div class="relative">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover">
+              <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-stone-800 text-sm">王医生</p>
+              <p class="text-xs text-stone-500">执业兽医师 · 猫专科</p>
+            </div>
+            <button class="px-3 py-1.5 bg-sage-500 text-white text-xs rounded-full hover:bg-sage-600 transition-colors">提问</button>
+          </div>
+
+          <div class="flex items-center space-x-3 p-3 hover:bg-stone-50 rounded-xl cursor-pointer transition-colors">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover">
+            <div class="flex-1">
+              <p class="font-semibold text-stone-800 text-sm">营养师Lisa</p>
+              <p class="text-xs text-stone-500">宠物营养顾问</p>
+            </div>
+            <button class="px-3 py-1.5 border border-stone-200 text-stone-600 text-xs rounded-full hover:border-sage-500 hover:text-sage-600 transition-colors">提问</button>
+          </div>
+
+          <div class="flex items-center space-x-3 p-3 hover:bg-stone-50 rounded-xl cursor-pointer transition-colors">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover">
+            <div class="flex-1">
+              <p class="font-semibold text-stone-800 text-sm">阿明训犬师</p>
+              <p class="text-xs text-stone-500">正向训练师</p>
+            </div>
+            <button class="px-3 py-1.5 border border-stone-200 text-stone-600 text-xs rounded-full hover:border-sage-500 hover:text-sage-600 transition-colors">提问</button>
+          </div>
+        </div>
+        <button class="w-full mt-4 py-2 text-sage-600 text-sm font-medium hover:bg-sage-50 rounded-lg transition-colors">
+          查看全部 24 位专家
+        </button>
+      </div>
+
+      <!-- 热门话题 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-100 p-6">
+        <h3 class="font-bold text-stone-800 mb-4 flex items-center">
+          <i data-lucide="trending-up" class="w-5 h-5 mr-2 text-rose-500"></i>
+          热门话题
+        </h3>
+        <div class="space-y-3">
+          <a href="#" class="flex items-center justify-between group">
+            <div class="flex items-center space-x-3">
+              <span class="text-2xl font-bold text-rose-500 w-6">1</span>
+              <span class="text-stone-700 group-hover:text-sage-600 transition-colors text-sm">新手养猫避坑指南</span>
+            </div>
+            <span class="text-xs text-stone-400">234万热度</span>
+          </a>
+          <a href="#" class="flex items-center justify-between group">
+            <div class="flex items-center space-x-3">
+              <span class="text-2xl font-bold text-orange-500 w-6">2</span>
+              <span class="text-stone-700 group-hover:text-sage-600 transition-colors text-sm">狗狗挑食怎么办</span>
+            </div>
+            <span class="text-xs text-stone-400">189万热度</span>
+          </a>
+          <a href="#" class="flex items-center justify-between group">
+            <div class="flex items-center space-x-3">
+              <span class="text-2xl font-bold text-yellow-500 w-6">3</span>
+              <span class="text-stone-700 group-hover:text-sage-600 transition-colors text-sm">疫苗接种时间表</span>
+            </div>
+            <span class="text-xs text-stone-400">156万热度</span>
+          </a>
+          <a href="#" class="flex items-center justify-between group">
+            <div class="flex items-center space-x-3">
+              <span class="text-xl font-bold text-stone-300 w-6">4</span>
+              <span class="text-stone-700 group-hover:text-sage-600 transition-colors text-sm">驱虫药对比评测</span>
+            </div>
+            <span class="text-xs text-stone-400">98万热度</span>
+          </a>
+          <a href="#" class="flex items-center justify-between group">
+            <div class="flex items-center space-x-3">
+              <span class="text-xl font-bold text-stone-300 w-6">5</span>
+              <span class="text-stone-700 group-hover:text-sage-600 transition-colors text-sm">自制猫饭配方</span>
+            </div>
+            <span class="text-xs text-stone-400">87万热度</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 每日一测 -->
+      <div class="bg-gradient-to-br from-sage-500 to-sage-600 rounded-2xl shadow-lg p-6 text-white">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <span class="text-xs font-bold bg-white/20 px-2 py-1 rounded mb-2 inline-block">每日一测</span>
+            <h3 class="font-bold text-lg">测测你是哪种铲屎官？</h3>
+          </div>
+          <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <p class="text-sm text-white/80 mb-4">已有 12,483 人参与测试</p>
+        <button class="w-full py-2.5 bg-white text-sage-600 rounded-xl font-semibold hover:bg-sage-50 transition-colors">
+          开始测试
+        </button>
+      </div>
+
+      <!-- 工具箱 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-100 p-6">
+        <h3 class="font-bold text-stone-800 mb-4">实用工具</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <button class="p-3 bg-stone-50 rounded-xl text-center hover:bg-sage-50 hover:text-sage-600 transition-colors group">
+            <i data-lucide="calculator" class="w-6 h-6 mx-auto mb-2 text-stone-400 group-hover:text-sage-500"></i>
+            <span class="text-xs font-medium">热量计算器</span>
+          </button>
+          <button class="p-3 bg-stone-50 rounded-xl text-center hover:bg-sage-50 hover:text-sage-600 transition-colors group">
+            <i data-lucide="calendar-clock" class="w-6 h-6 mx-auto mb-2 text-stone-400 group-hover:text-sage-500"></i>
+            <span class="text-xs font-medium">疫苗提醒</span>
+          </button>
+          <button class="p-3 bg-stone-50 rounded-xl text-center hover:bg-sage-50 hover:text-sage-600 transition-colors group">
+            <i data-lucide="weight" class="w-6 h-6 mx-auto mb-2 text-stone-400 group-hover:text-sage-500"></i>
+            <span class="text-xs font-medium">体重评估</span>
+          </button>
+          <button class="p-3 bg-stone-50 rounded-xl text-center hover:bg-sage-50 hover:text-sage-600 transition-colors group">
+            <i data-lucide="pill" class="w-6 h-6 mx-auto mb-2 text-stone-400 group-hover:text-sage-500"></i>
+            <span class="text-xs font-medium">用药查询</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 订阅 -->
+      <div class="bg-amber-50 rounded-2xl border border-amber-100 p-6">
+        <h3 class="font-bold text-stone-800 mb-2">订阅每周精选</h3>
+        <p class="text-sm text-stone-600 mb-4">获取最新养宠知识和独家优惠</p>
+        <div class="flex space-x-2">
+          <input type="email" placeholder="输入邮箱" class="flex-1 px-3 py-2 rounded-lg border border-amber-200 text-sm focus:outline-none focus:border-amber-400">
+          <button class="px-4 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600 transition-colors">
+            订阅
+          </button>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // 分类筛选
+  function filterCategory(category) {
+    // 更新按钮状态
+    document.querySelectorAll('.category-pill').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+
+    // 模拟筛选动画
+    const grid = document.getElementById('article-grid');
+    grid.style.opacity = '0.5';
+    setTimeout(() => {
+      grid.style.opacity = '1';
+    }, 300);
+  }
+
+  // 收藏功能
+  function toggleBookmark(btn) {
+    btn.classList.toggle('active');
+    if (btn.classList.contains('active')) {
+      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#f43f5e" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bookmark"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+    } else {
+      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bookmark"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+    }
+  }
+
+  // 加载更多
+  function loadMoreArticles() {
+    const btn = event.currentTarget;
+    const originalContent = btn.innerHTML;
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-loader-2 w-4 h-4 animate-spin mr-2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>加载中...</span>';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      btn.innerHTML = originalContent;
+      btn.disabled = false;
+      alert('已加载更多文章');
+    }, 1500);
+  }
+
+  // 搜索建议
+  const searchInput = document.getElementById('search-input');
+  searchInput.addEventListener('focus', () => {
+    searchInput.parentElement.classList.add('ring-4', 'ring-sage-100');
+  });
+  searchInput.addEventListener('blur', () => {
+    searchInput.parentElement.classList.remove('ring-4', 'ring-sage-100');
+  });
+</script>
+</body>
+</html>
